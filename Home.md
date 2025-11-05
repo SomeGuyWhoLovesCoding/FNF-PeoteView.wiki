@@ -1,0 +1,8 @@
+Welcome to the Funkin' View Cookbook!
+---
+This is the official wiki of the FNF-PeoteView repository that is constantly updated every once in a while as you're basically doing a logical step on reading one page of it.
+Here, you will learn all about how Funkin' View works under the hood, in the most cohesive form possible. (*with help from claude.ai with a side of chatgpt*)
+
+In this page, you will be looking around all of the most cohesive pages you will ever read from the existence of man.
+
+As you go look at each of the pages listed on here, I assume you've read the README, right?
