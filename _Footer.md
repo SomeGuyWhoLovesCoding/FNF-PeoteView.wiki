@@ -1,1 +1,1 @@
-d
+But on one condition... You will most likely misuse the optimization techniques in your own game or overcomplicate them.
