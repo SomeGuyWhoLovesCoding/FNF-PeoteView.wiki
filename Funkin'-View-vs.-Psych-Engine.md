@@ -11,6 +11,8 @@ Unlike psych engine, which uses a modified version of fnf's og note system, funk
 Funkin' View streams notes as POD (Plain Old Data) objects that are reused from a pool, drastically reducing memory footprint through memory-mapped IO. This avoids the performance cost of JSON parsing large chart sections at once, which can be slow—especially when sections contain many notes.
 Unlike Psych Engine's single-file-per-difficulty format, Funkin' View uses a multi-file structure (similar to Codename Engine's approach, though with different architecture).
 
+TL;DR Psych Engine's chart format is easily convertible to funkin' view's, at the cost of inconsistencies.
+
 # Characters
 
 If you need to iterate on character sprites quickly, Psych Engine's in-game editor saves time; funkin' view requires you to drag and drop your character into your folder, whilst renaming the image and data file so the game recognizes it.
@@ -20,6 +22,8 @@ Characters are organized in a separate folder rather than having image and data 
 # Audio System (ft. Music time)
 
 Flixel uses OpenAL with 20ms granularity, which causes sync issues with multi-track audio. Funkin' View uses miniaudio instead (internally an extern), providing better sync and pitch-independent playback rate (thanks to [signalsmith-stretch](https://github.com/Signalsmith-Audio/signalsmith-stretch/), modified for hxcpp's default c++ version, C++11). This addresses the sync issues inherent in OpenAL-based multi-track audio that few rhythm games besides FNF attempt.
+
+TL;DR Funkin' View's audio system has near-perfect sync depending on what audio format you use (mostly FLAC), and more importantly, pitch independant playback rate.
 
 # Menus
 
