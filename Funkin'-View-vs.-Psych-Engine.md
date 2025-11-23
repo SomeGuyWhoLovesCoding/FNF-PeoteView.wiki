@@ -4,21 +4,18 @@ Psych Engine uses a simpler main loop that didn't require forking lime, but this
 
 # Note System
 
-Unlike psych engine, which uses a modified version of fnf's og note system, funkin' view makes the use of note pooling (an optimization to improve performance and reduce memory footprint), as well as the continued addition of note types barely possible to be compatible with it, as long as you do it correctly, as quite said in its planned noteskin editor.
+Unlike psych engine, which uses a modified version of fnf's og note system, funkin' view makes the use of note pooling (an optimization to improve performance and reduce memory footprint), along with support for custom note types (if implemented correctly per the planned noteskin editor documentation).
 
 # Chart Format
 
-Along with Funkin' View's note system, is where you internally stream each note, which creates a said "POD" (Plain Old Data) object in the process (to put or reuse in the pool) which is then rendered in the rendering scope. This drastically reduces memory footprint due to the utilization of memory mapped io, or the cheat code to operating systems' default file IO where you use disk power upon doing literally anything to it, which would otherwise decrease performance.
-
-The chart format is one that isn't just a single file per difficulty, which isn't unique to the game, as codename engine already utilizes this same multi-file chart format too with its "meta.json", but as a totally different structure.
-
-The reason why it matters in funkin' view is that JSON parsing can be very very slow, and even if you just stream a "section" of it, it'll have a ton of notes at rare circumstances.
+Funkin' View streams notes as POD (Plain Old Data) objects that are reused from a pool, drastically reducing memory footprint through memory-mapped IO. This avoids the performance cost of JSON parsing large chart sections at once, which can be slow—especially when sections contain many notes.
+Unlike Psych Engine's single-file-per-difficulty format, Funkin' View uses a multi-file structure (similar to Codename Engine's approach, though with different architecture).
 
 # Characters
 
-Psych engine has a working character editor since the early days of FNF vanilla, where you press 8 to access it, while funkin' view plans to have the same thing but probably implemented directly in playfield.
+If you need to iterate on character sprites quickly, Psych Engine's in-game editor saves time; funkin' view requires you to drag and drop your character into your folder, whilst renaming the image and data file so the game recognizes it.
 
-If you need to iterate on character sprites quickly, Psych Engine's in-game editor saves time; funkin' view requires file editing for now, as its character data structure is the exact same but with characters being a separate folder instead of spritesheets being mainly on the images folder and data being on the dedicated characters folder.
+Characters are organized in a separate folder rather than having image and data files mixed in shared directories, like on Psych Engine.
 
 # Audio System (ft. Music time)
 
@@ -26,16 +23,12 @@ Flixel uses OpenAL with 20ms granularity, which causes sync issues with multi-tr
 
 # Menus
 
-On Psych Engine, the main menu is a separate `FlxState`, while in Funkin' View, the menu is roughly the same, but now with most menus following it being played out as a sub-menu that you later enter while in the pause screen, and is planned to have a title screen built into it as the first part.
-
-Psych Engine also has a separate `FlxState` for the credits menu, while on funkin' view, it's also planned to be a sub-menu in the main menu, being a clone of the freeplay menu but instead having alternate functionality.
-
-The credits json format remains the same.
+On Psych Engine, the main menu and credits each have separate FlxState instances. Funkin' View integrates these as submenus within the pause screen, with a planned title screen as the entry point. Credits function as an alternate version of the freeplay menu.
 
 # Main Loop
 
-Psych Engine runs at 64fps due to its millisecond-precision main loop. But on the other hand, funkin' view uses a micro-second precise main loop (except if you're on windows, 0.5ms precise main loop at minimum with a high-resolution waitable timer utilized since windows 10 ver. 1803+).
+Psych Engine runs at 64fps due to its millisecond-precision main loop. Funkin' View uses a microsecond-precision main loop (or 0.5ms on Windows with high-resolution timers, available since Windows 10 v1803+).
 
 # Conclusion
 
-That was it. I have literally nothing else to say, but hope you genuinely enjoyed reading this.
+That was it. I have literally nothing else to say (other than the fact the writing was improved in courtesy of claude.ai, everyday claude), but hope you genuinely enjoyed reading this.
