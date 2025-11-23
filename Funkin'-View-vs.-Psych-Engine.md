@@ -28,7 +28,9 @@ Flixel uses OpenAL with 20ms granularity, which causes sync issues with multi-tr
 
 On Psych Engine, the main menu is a separate `FlxState`, while in Funkin' View, the menu is roughly the same, but now with most menus following it being played out as a sub-menu that you later enter while in the pause screen, and is planned to have a title screen built into it as the first part.
 
-Psych Engine also has a separate `FlxState` for the credits menu, while on funkin' view, it's also planned to be a sub-menu in the main menu, being a clone of the freeplay menu but with alternate code and different functionality (as intended). Oh, and the credits json will also be the exact same, considering how good it is already.
+Psych Engine also has a separate `FlxState` for the credits menu, while on funkin' view, it's also planned to be a sub-menu in the main menu, being a clone of the freeplay menu but instead having alternate functionality.
+
+The credits json format remains the same.
 
 # Main Loop
 
