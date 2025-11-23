@@ -28,7 +28,7 @@ If you need to iterate on character sprites quickly, Psych Engine's in-game edit
 
 # Audio Systen (ft. Music time)
 
-Obvious. Flixel's sound engine uses OpenFL's audio system based off lime's which uses the same 20ms granularity of audio time, which (if you didn't know already) OpenAL uses by default, while funkin' view utilizes a custom extern for miniaudio as an audio system (currently unfinished as of now).
+Flixel uses OpenAL with 20ms granularity, which causes sync issues with multi-track audio. Funkin' View uses miniaudio instead (internally an extern), providing better sync and pitch-independent playback rate...
 
 UPDATE SHORTLY AFTER WRITING: The audio track sync issues are present in the original fnf audio system, as it relied on OpenAL and multiple sound objects, which isn't too good for anything really (considering that not too many rhythm games have vocal track support besides fnf). Funkin' View, however, utilizes miniaudio's Simple Sound Mixing and takes it on a whole 'nother level (with music playback rate without changing pitch, courtesy of [signalsmith-stretch](https://github.com/Signalsmith-Audio/signalsmith-stretch/), which was modified to work on the default hxcpp std/c++11.)
 
@@ -36,13 +36,11 @@ UPDATE SHORTLY AFTER WRITING: The audio track sync issues are present in the ori
 
 On Psych Engine, the main menu is a separate `FlxState`, while in Funkin' View, the menu is roughly the same, but now with most menus following it being played out as a sub-menu that you later enter while in the pause screen, and is planned to have a title screen built into it as the first part.
 
-# Credits Menu
-
-Well, it's obvious. Psych Engine has a separate `FlxState` for it, while on funkin' view, the credits menu is also planned to be a sub-menu in the main menu, being a clone of the freeplay menu but with alternate code and different functionality (as intended). Oh, and the credits json will also be the exact same, considering how good it is already.
+Psych Engine also a separate `FlxState` for the credits menu, while on funkin' view, it's also planned to be a sub-menu in the main menu, being a clone of the freeplay menu but with alternate code and different functionality (as intended). Oh, and the credits json will also be the exact same, considering how good it is already.
 
 # Main Loop
 
-If you didn't know, Psych Engine runs at 64fps. Yeah, that's what happens with a millisecond-precise main loop. But on the other hand, funkin' view uses a micro-second precise main loop (except if you're on windows, 0.5ms precise main loop at minimum with a high-resolution waitable timer utilized since windows 10 ver. 1803+).
+Psych Engine runs at 64fps due to its millisecond-precision main loop. But on the other hand, funkin' view uses a micro-second precise main loop (except if you're on windows, 0.5ms precise main loop at minimum with a high-resolution waitable timer utilized since windows 10 ver. 1803+).
 
 # Conclusion
 
