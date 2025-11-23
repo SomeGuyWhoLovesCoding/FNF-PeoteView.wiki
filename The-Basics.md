@@ -55,15 +55,15 @@ After that, make sure that you are on this screen after running ``haxelib lime s
 
 **Windows (10 OR GREATER)**
 
-![img](repo_assets/image-1.png)
+![img](https://github.com/SomeGuyWhoLovesCoding/FNF-PeoteView/blob/official/repo_assets/image3.png)
 
 And press "y" to go to the download page for visual studio.
 
-PRESS COMMUNITY!![img](repo_assets/image-2.png)
+PRESS COMMUNITY!![img](https://github.com/SomeGuyWhoLovesCoding/FNF-PeoteView/blob/official/image-2.png)
 
 And it'll automatically download the setup executable for you.
 
-Make sure that you're looking at this window:![img](repo_assets/image.png)
+Make sure that you're looking at this window:![img](https://github.com/SomeGuyWhoLovesCoding/FNF-PeoteView/blob/official/image.png)
 
 Then, you want to go to the Windows 10 SDK (10.0.19041) and MSVC v143 - VS 2022 C++ x64/x86 build tools (Latest). That's literally it.
 
