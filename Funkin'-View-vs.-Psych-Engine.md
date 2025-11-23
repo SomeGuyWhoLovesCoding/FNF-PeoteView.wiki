@@ -1,12 +1,16 @@
 # Inputs
 
-Okay, so the difference is obviously miniscule apart from the main loop psych engine used, considering the fact it also didn't utilize literally modifying lime to make a fork like funkin' view did.
+The visual difference is obviously miniscule apart from the main loop psych engine is run on, considering the fact it also didn't utilize literally forking lime just to fix the issue, as the people behind it just wanted to go easy on it.
 
-Anyway, inputs are better on funkin' view no matter the framerate. It only depends on whatever keyboard you use by now (which is literally negligable meaning it doesn't count). The main loop in funkin' view is operationg on not one loop, but also a sub-loop dedicated to inputs and audio time.
+While on the other side, funkin' view's inputs perform better no matter the framerate, since its main loop is operating not on one loop, but also sitting below a sub-loop dedicated to inputs and smoothed audio time, within a tick rate of 100us.
+
+The reason why it matters for funkin' view is because it allows for input timestamps precise enough to check if an actual human is playing it. Though, all the input latency is now is the fact you're rendering at your monitor's hz, meaning it's not the frame-based input latency anymore. It's just input-to-photon latency you're experiencing internally. But, it's already enough to still make fnf fun to play.
+
+If you're making a mod with custom input handling or accessibility features, the dedicated input sub-loop (which is actually on the main thread) means lower latency and more predictable behavior across different refresh rates, allowing for certain people to still experience the mod without the cost of input latency being brought over by scripted function calls (if so).
 
 # Note System
 
-Unlike psych engine, funkin' view utilizes the use of note pooling, as well as the addition of note types barely possible to be compatible with it, as long as you do it correctly, as said in the upcoming noteskin editor. Anyway, not much to talk about, but all I can say is that you obviously stream each internal note, which creates a said "POD" (Plain Old Data) object (to put or reuse in the pool).
+Unlike psych engine, which uses a modified version of fnf's og note system, funkin' view makes the use of note pooling, as well as the addition of note types barely possible to be compatible with it, as long as you do it correctly, as quite said in its planned noteskin editor. Anyway, not much to talk about here, but all I can say is that you obviously stream each internal note, which creates a said "POD" (Plain Old Data) object (to put or reuse in the pool).
 
 # Chart Format
 
@@ -14,13 +18,13 @@ It's binary, and it's obvious. It can also stream, which funkin' view utilizes. 
 
 # Characters
 
-Character editor is not too long, but surely don't feel like making it.
-
-But, psych engine has a working character editor since the early days of FNF vanilla, where you press 8 to access it.
+Psych engine has a working character editor since the early days of FNF vanilla, where you press 8 to access it, while funkin' view plans to have the same thing but probably implemented directly in playfield. If you want, use Psych Engine for the character editor instead if you prefer the more vanilla theme, as funkin' view's character system json is the exact same but with characters being a separate folder instead of spritesheets being mainly on image and data being on the dedicated characters folder.
 
 # Audio Systen (ft. Music time)
 
 Obvious. Flixel's sound engine uses OpenFL's audio system based off lime's which uses the same 20ms granularity of audio time, which (if you didn't know already) OpenAL uses by default, while funkin' view utilizes a custom extern for miniaudio as an audio system (currently unfinished as of now).
+
+UPDATE SHORTLY AFTER WRITING: The audio track sync issues are present in the original fnf audio system, as it relied on OpenAL and multiple sound objects, which isn't too good for anything really (considering that not too many rhythm games have vocal track support besides fnf). Funkin' View, however, utilizes miniaudio's Simple Sound Mixing and takes it on a whole 'nother level (with music playback rate without changing pitch, courtesy of [signalsmith-stretch](https://github.com/Signalsmith-Audio/signalsmith-stretch/), which was modified to work on the default hxcpp std/c++11.)
 
 # Main Menu
 
