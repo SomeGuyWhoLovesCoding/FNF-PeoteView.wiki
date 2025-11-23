@@ -55,12 +55,12 @@ After that, make sure that you are on this screen after running ``haxelib lime s
 
 **Windows (10 OR GREATER)**
 
-<img width="1410" height="179" alt="image" src="https://github.com/user-attachments/assets/5ec88cb9-c34c-41dc-8d53-60750275e0e3" />
+<img alt="image" src="https://github.com/user-attachments/assets/5ec88cb9-c34c-41dc-8d53-60750275e0e3" />
 
 And press "y" to go to the download page for visual studio.
 
 PRESS COMMUNITY!!
-<img width="1048" height="719" alt="image" src="https://github.com/user-attachments/assets/ece22097-1b65-4d7c-adb9-7c37f6efa588" />
+<img alt="image" src="https://github.com/user-attachments/assets/ece22097-1b65-4d7c-adb9-7c37f6efa588" />
 
 And it'll automatically download the setup executable for you.
 
