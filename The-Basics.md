@@ -17,11 +17,11 @@ Optimizations that were ingrained into this "wholesome" fnf rewrite (listed in a
 
 - Frustum Note Culling: Obvious, simply cuts out rendering for anything out of its boundaries. Used for the notes and sustains by the `bottom` and `top` in the note spawner class.
 - Object Occlusion + Visual Accuracy: If a certain object overlaps one another, cancel that object and make that other object's pixels have doubled its alpha. Used for the notes.
-- Memory Mapping: Stores your file within the os's internal memory map instead of dumping it all onto your RAM. Used for the chart file's internal code.
+- Memory Mapping: Stores your file within the os's internal memory map instead of dumping it all onto your RAM. Used for the chart file's internal code. This in reality is already fast but only 2-3x slower than reading in raw RAM.
 - Object Pooling: Also obvious, but simply reuses a dead object. Used for the freeplay selection text and icon stuff, and notes and sustains.
 - Packer Atlas: Never done yet but will be for the characters.
 - Static buffer and program cache: Just there for a bit of muddiness in the code's structure but helps improve loading times excellently! Used in every single menu you can think of in Funkin' View.
-- Subtextures in one Omage: Simple. Just clip a certain part of the image and have it present a sprite animation. Heavily used in sparrow atlas, and even simple stuff such as the icon grid, the note spritesheets, the pause menu sheet, etc etc. you name it.
+- Subtextures in one Image: Simple. Just clip a certain part of the image and have it present a sprite animation. Heavily used in sparrow atlas, and even simple stuff such as the icon grid, the note spritesheets, the pause menu sheet, etc etc. you name it.
 
 And that was all Funkin' View has to offer!
 
@@ -55,15 +55,16 @@ After that, make sure that you are on this screen after running ``haxelib lime s
 
 **Windows (10 OR GREATER)**
 
-![img](https://github.com/SomeGuyWhoLovesCoding/FNF-PeoteView/blob/official/repo_assets/image3.png)
+<img width="1410" height="179" alt="image" src="https://github.com/user-attachments/assets/5ec88cb9-c34c-41dc-8d53-60750275e0e3" />
 
 And press "y" to go to the download page for visual studio.
 
-PRESS COMMUNITY!![img](https://github.com/SomeGuyWhoLovesCoding/FNF-PeoteView/blob/official/image-2.png)
+PRESS COMMUNITY!!
+<img width="1048" height="719" alt="image" src="https://github.com/user-attachments/assets/ece22097-1b65-4d7c-adb9-7c37f6efa588" />
 
 And it'll automatically download the setup executable for you.
 
-Make sure that you're looking at this window:![img](https://github.com/SomeGuyWhoLovesCoding/FNF-PeoteView/blob/official/image.png)
+Make sure that you're looking at this window:<img width="576" height="138" alt="image" src="https://github.com/user-attachments/assets/f056798f-aeac-41d4-9f29-daa96dbe4e97" />
 
 Then, you want to go to the Windows 10 SDK (10.0.19041) and MSVC v143 - VS 2022 C++ x64/x86 build tools (Latest). That's literally it.
 
