@@ -1,12 +1,6 @@
 # Inputs
 
-The visual difference is obviously miniscule apart from the main loop psych engine is run on, considering the fact it also didn't utilize literally forking lime just to fix the issue, as the people behind it just wanted to go easy on it.
-
-While on the other side, funkin' view's inputs perform better no matter the framerate, since its main loop is operating not on one loop, but also sitting below a sub-loop dedicated to inputs and smoothed audio time, within a tick rate of 100us.
-
-The reason why it matters for funkin' view is because it allows for input timestamps precise enough to check if an actual human is playing it. Though, all the input latency is now is the fact you're rendering at your monitor's hz, meaning it's not the frame-based input latency anymore. It's just input-to-photon latency you're experiencing internally. But, it's already enough to still make fnf fun to play.
-
-If you're making a mod with custom input handling or accessibility features, the dedicated input sub-loop (which is actually on the main thread) means lower latency and more predictable behavior across different refresh rates, allowing for certain people to still experience the mod without the cost of input latency being brought over by scripted function calls (if so).
+Psych Engine uses a simpler main loop that didn't require forking lime, but this results in frame-dependent input latency. Funkin' View's dedicated input sub-loop (100us tick rate) provides lower latency and more predictable behavior across different refresh rates—valuable if you're building mods with custom input handling or accessibility features.
 
 # Note System
 
@@ -30,13 +24,11 @@ If you need to iterate on character sprites quickly, Psych Engine's in-game edit
 
 Flixel uses OpenAL with 20ms granularity, which causes sync issues with multi-track audio. Funkin' View uses miniaudio instead (internally an extern), providing better sync and pitch-independent playback rate (thanks to [signalsmith-stretch](https://github.com/Signalsmith-Audio/signalsmith-stretch/), modified for hxcpp's default c++ version, C++11). This addresses the sync issues inherent in OpenAL-based multi-track audio that few rhythm games besides FNF attempt.
 
-UPDATE SHORTLY AFTER WRITING: The audio track sync issues are present in the original fnf audio system, as it relied on OpenAL and multiple sound objects, which isn't too good for anything really (considering that not too many rhythm games have vocal track support besides fnf). Funkin' View, however, utilizes miniaudio's Simple Sound Mixing and takes it on a whole 'nother level (with music playback rate without changing pitch, courtesy of [signalsmith-stretch](https://github.com/Signalsmith-Audio/signalsmith-stretch/), which was modified to work on the default hxcpp std/c++11.)
-
 # Menus
 
 On Psych Engine, the main menu is a separate `FlxState`, while in Funkin' View, the menu is roughly the same, but now with most menus following it being played out as a sub-menu that you later enter while in the pause screen, and is planned to have a title screen built into it as the first part.
 
-Psych Engine also a separate `FlxState` for the credits menu, while on funkin' view, it's also planned to be a sub-menu in the main menu, being a clone of the freeplay menu but with alternate code and different functionality (as intended). Oh, and the credits json will also be the exact same, considering how good it is already.
+Psych Engine also has a separate `FlxState` for the credits menu, while on funkin' view, it's also planned to be a sub-menu in the main menu, being a clone of the freeplay menu but with alternate code and different functionality (as intended). Oh, and the credits json will also be the exact same, considering how good it is already.
 
 # Main Loop
 
