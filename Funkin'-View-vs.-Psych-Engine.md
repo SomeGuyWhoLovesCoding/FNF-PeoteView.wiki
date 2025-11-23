@@ -14,11 +14,11 @@ Unlike psych engine, which uses a modified version of fnf's og note system, funk
 
 # Chart Format
 
-It's binary, and it's obvious.
-
 Along with Funkin' View's note system, is where you internally stream each note, which creates a said "POD" (Plain Old Data) object in the process (to put or reuse in the pool) which is then rendered in the rendering scope. This drastically reduces memory footprint due to the utilization of memory mapped io, or the cheat code to operating systems' default file IO where you use disk power upon doing literally anything to it, which would otherwise decrease performance.
 
 The chart format is one that isn't just a single file per difficulty, which isn't unique to the game, as codename engine already utilizes this same multi-file chart format too with its "meta.json", but as a totally different structure.
+
+The reason why it matters in funkin' view is that JSON parsing can be very very slow, and even if you just stream a "section" of it, it'll have a ton of notes at rare circumstances.
 
 # Characters
 
@@ -26,13 +26,13 @@ Psych engine has a working character editor since the early days of FNF vanilla,
 
 If you need to iterate on character sprites quickly, Psych Engine's in-game editor saves time; funkin' view requires file editing for now, as its character data structure is the exact same but with characters being a separate folder instead of spritesheets being mainly on the images folder and data being on the dedicated characters folder.
 
-# Audio Systen (ft. Music time)
+# Audio System (ft. Music time)
 
-Flixel uses OpenAL with 20ms granularity, which causes sync issues with multi-track audio. Funkin' View uses miniaudio instead (internally an extern), providing better sync and pitch-independent playback rate...
+Flixel uses OpenAL with 20ms granularity, which causes sync issues with multi-track audio. Funkin' View uses miniaudio instead (internally an extern), providing better sync and pitch-independent playback rate (thanks to [signalsmith-stretch](https://github.com/Signalsmith-Audio/signalsmith-stretch/), modified for hxcpp's default c++ version, C++11). This addresses the sync issues inherent in OpenAL-based multi-track audio that few rhythm games besides FNF attempt.
 
 UPDATE SHORTLY AFTER WRITING: The audio track sync issues are present in the original fnf audio system, as it relied on OpenAL and multiple sound objects, which isn't too good for anything really (considering that not too many rhythm games have vocal track support besides fnf). Funkin' View, however, utilizes miniaudio's Simple Sound Mixing and takes it on a whole 'nother level (with music playback rate without changing pitch, courtesy of [signalsmith-stretch](https://github.com/Signalsmith-Audio/signalsmith-stretch/), which was modified to work on the default hxcpp std/c++11.)
 
-# Main Menu
+# Menus
 
 On Psych Engine, the main menu is a separate `FlxState`, while in Funkin' View, the menu is roughly the same, but now with most menus following it being played out as a sub-menu that you later enter while in the pause screen, and is planned to have a title screen built into it as the first part.
 
