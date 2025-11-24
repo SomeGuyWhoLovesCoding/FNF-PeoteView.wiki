@@ -6,7 +6,7 @@ Funkin' View currently supports the following targets:
 lime test windows
 lime test linux
 lime test android // not supported yet unless compiled
-lime test hl
+lime test hl // supported on both windows and linux
 ```
 
 (taking inspiration from lime's "supported targets" section all the way at the end)
@@ -71,6 +71,8 @@ Then, you want to go to the Windows 10 SDK (10.0.19041) and MSVC v143 - VS 2022 
 (Oh yeah and it requires at least 6GB of free storage space on a drive to install btw)
 
 **Linux (DEBIAN/UBUNTU)**
+
+*Make sure you are specifically on x11 for Funkin' View to work.*
 
 Run the file named ``setup-linux.bash``.
 
