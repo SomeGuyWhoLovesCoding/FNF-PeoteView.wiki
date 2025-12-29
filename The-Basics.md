@@ -16,16 +16,24 @@ lime test hl // supported on both windows and linux
 Optimizations that were ingrained into this "wholesome" fnf rewrite (listed in alphabetical order) is:
 
 - Frustum Note Culling: Obvious, simply cuts out rendering for anything out of its boundaries. Used for the notes and sustains by the `bottom` and `top` in the note spawner class.
+
 - Object Occlusion + Visual Accuracy: If a certain object overlaps one another, cancel that object and make that other object's pixels have doubled its alpha. Used for the notes.
-- Memory Mapping: Stores your file within the os's internal memory map instead of dumping it all onto your RAM. Used for the chart file's internal code. This in reality is already fast but only 2-3x slower than reading in raw RAM.
+
+- Memory Mapping: Stores your file temporarily in kernel level instead of dumping it all onto your RAM. Used for the chart file's internal code. This in reality is already fast but only a bit slower than reading in raw RAM considering how often you read it. (You usually have a 1mb buffer anyway)
+
 - Object Pooling: Also obvious, but simply reuses a dead object. Used for the freeplay selection text and icon stuff, and notes and sustains.
+
 - Packer Atlas: Never done yet but will be for the characters.
-- Static buffer and program cache: Just there for a bit of muddiness in the code's structure but helps improve loading times excellently! Used in every single menu you can think of in Funkin' View.
-- Subtextures in one Image: Simple. Just clip a certain part of the image and have it present a sprite animation. Heavily used in sparrow atlas, and even simple stuff such as the icon grid, the note spritesheets, the pause menu sheet, etc etc. you name it.
+
+- Static Buffer and Program cache: Just there for a bit of muddiness in the code's structure but helps improve loading times excellently! Used in every single menu you can think of in Funkin' View.
+
+- Subtextures: Simple. Just clip a certain part of the image and have it present a sprite animation. Heavily used in sparrow atlas, and even simple stuff such as the icon grid, the note spritesheets, the pause menu sheet, etc etc. you name it.
+
+- Audio System: Utilizes 2 sliding PCM windows, for smooth efficient playback across formats with threaded decoding. Background Music & SFX systems utilize a standard caching system in them.
 
 And that was all Funkin' View has to offer!
 
-...and the fact that peote-view is literally an opengl wrapper that hasd most of its rendering optimization tricks built-in for you.
+...and the fact that peote-view is literally an opengl wrapper that has most of its rendering optimization tricks built-in for you.
 
 PS. Windows Developers are geniuses like what logic made them think "oh, we should do this "memory-mapping" idea for performance-critical applications".
 
