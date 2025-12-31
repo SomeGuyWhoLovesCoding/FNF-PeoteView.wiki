@@ -1,5 +1,5 @@
 > [!WARNING]  
-> You will be force-fed info and stuff that you'll either have very little understanding of or have never seen before, so take this with a grain of salt and proceed with reading.
+> You will be force-fed info and stuff that you'll either have very little understanding of, or have never seen before, so take this with a grain of salt, do research on what this type of info actually does, and proceed with reading.
 
 > [!NOTE]  
 > Most of this documentation was generated with claude.ai, and had made adjustments by the person who proofreads it.
