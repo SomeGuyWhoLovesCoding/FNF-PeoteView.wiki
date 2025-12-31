@@ -1,5 +1,5 @@
 > [!NOTE]
-> This whole page was generated with claude.ai, and hx files were used as a reference, thanks to github context integration in the site.
+> Nearly the whole page was generated with claude.ai, and hx files were used as a reference, thanks to github context integration in the site.
 
 # Gameplay Structures Documentation
 
