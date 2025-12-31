@@ -44,7 +44,7 @@ Central hub that manages all gameplay components and state. Implements the `Stat
 - `onKeyPress` / `onKeyRelease` - Key input events
 
 ### Key Methods
-- `setTime(value, playAgain)` - Seek to song position (see Audio Pipeline Implementation for more about what this does)
+- `setTime(value, playAgain)` - Seek to song position (see [Audio Pipeline Implementation](https://github.com/SomeGuyWhoLovesCoding/FNF-PeoteView/wiki/Audio-Pipeline-Implementation) for more about what this does)
 - `pause()` / `resume()` - Pause/resume gameplay
 - `hitNote(note, timing, notesInOne)` - Process successful note hit (can be manipulated based on `notetypeFunctionality` value)
 - `missNote(note, notesInOne)` - Process missed note
