@@ -44,11 +44,11 @@ Central hub that manages all gameplay components and state. Implements the `Stat
 - `onKeyPress` / `onKeyRelease` - Key input events
 
 ### Key Methods
-- `setTime(value, playAgain)` - Seek to song position
+- `setTime(value, playAgain)` - Seek to song position (see Audio Pipeline Implementation for more about what this does)
 - `pause()` / `resume()` - Pause/resume gameplay
-- `hitNote(note, timing, notesInOne)` - Process successful note hit
+- `hitNote(note, timing, notesInOne)` - Process successful note hit (can be manipulated based on `notetypeFunctionality` value)
 - `missNote(note, notesInOne)` - Process missed note
-- `changeBpmAt(time, value, timeNum, timeDen)` - Change BPM mid-song
+- `changeBpmAt(time, value, timeNum, timeDen)` - Change BPM mid-song via conductor manipulation event
 
 ---
 
@@ -204,8 +204,8 @@ Displays player/opponent health with colored bars and animated icons.
 ## Common Patterns
 
 ### MetaNote Position Format
-Many methods use `Int64` position values (MetaNote format):
-- Convert from time: `MetaNote.floatToMetaNotePosition(milliseconds)`
+Many methods use `Int64` position values (MetaNote format, AKA 50ns ticks):
+- Convert from time: `MetaNote.floatToMetaNotePosition(50ns ticks)`
 - Convert to time: `MetaNote.metaNotePositionToSongTime(position)`
 
 ### Downscroll
@@ -237,8 +237,9 @@ Many systems check `parent.downScroll`:
 
 ### Timing
 - `songPosition` includes latency compensation
-- `Main.conductor.offset` adjusts for input lag
+- `Main.conductor.offset` adjusts for audio/video lag
 - Bot timers measured in seconds, decremented each frame
+- `Main.conductor.onBeatUnoffsetted` doesn't affect beat hits; crucial for countdown
 
 ### Game Over
 - Controlled by `Field.hx`
