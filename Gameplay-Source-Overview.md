@@ -24,6 +24,7 @@ Central hub that manages all gameplay components and state. Implements the `Stat
 - `botplay` - AI plays for the player
 - `practiceMode` - Prevents death at low health
 - `hitbox` - Timing window for hitting notes (milliseconds)
+- `ratingJudgementList` - Rating judgement list. Refer to [this](https://github.com/SomeGuyWhoLovesCoding/FNF-PeoteView/blob/official/src/structures/gameplay/PlayField.hx#L38-L63) to know how to deal with it when you want to make your own custom ratings :).
 
 ### Components
 - `field` - Character/actor management
