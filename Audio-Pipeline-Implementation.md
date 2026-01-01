@@ -24,7 +24,7 @@ The system uses [miniaudio](https://miniaud.io/) for cross-platform audio I/O, [
 - **Sound effect pools** supporting overlapping instances
 - **Automatic latency detection** based on audio content
 - **Device detection** (headphones, USB/Bluetooth devices on Windows)
-- **Double-buffered streaming** for smooth playback
+- **Triple-buffered streaming** for smooth playback
 - **RAII design** for automatic resource management
 
 ## Architecture
@@ -35,8 +35,8 @@ The core music playback system supporting multiple synchronized audio tracks.
 
 #### Key Components
 
-- **DecoderStream**: Double-buffered decoder with padding for smooth seeking
-- **Buffer Management**: Double-buffered sliding window (padding + main buffer + padding)
+- **DecoderStream**: Triple-buffered decoder with padding for smooth seeking
+- **Buffer Management**: Triple-buffered sliding window (padding + main buffer + padding)
 - **Time Stretching**: Optional pitch-preserving speed changes via signalsmith-stretch
 
 #### Buffer Strategy
