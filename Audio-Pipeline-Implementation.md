@@ -4,7 +4,7 @@
 > [!NOTE]
 > Nearly this whole page was generated with claude.ai, and has had manual adjustments by the person who proofreads this article.
 
-A comprehensive C++ audio playback system featuring multi-track mixing, sound effects, background music, and time-stretching capabilities. Includes Haxe bindings for easy integration with Haxe/OpenFL projects.
+A comprehensive C++ audio playback system featuring multi-track mixing, lock-free multithreading, sound effects, background music, and time-stretching capabilities. Includes Haxe bindings for easy integration with Haxe/OpenFL projects.
 
 ## Overview
 
@@ -24,7 +24,7 @@ The system uses [miniaudio](https://miniaud.io/) for cross-platform audio I/O, [
 - **Sound effect pools** supporting overlapping instances
 - **Automatic latency detection** based on audio content
 - **Device detection** (headphones, USB/Bluetooth devices on Windows)
-- **Triple-buffered streaming** for smooth playback
+- **Lock-free triple-buffered streaming** for smooth playback
 - **RAII design** for automatic resource management
 
 ## Architecture
