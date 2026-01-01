@@ -8,14 +8,14 @@
 <body>
 <!--StartFragment--><html><head></head><body><h1>Audio Pipeline Implementation</h1>
 <h2>Overview</h2>
-<p>Custom audio engine built on miniaudio with double-buffered streaming, real-time pitch shifting, and multi-track mixing capabilities.</p>
+<p>Custom audio engine built on miniaudio with triple-buffered streaming, real-time pitch shifting, and multi-track mixing capabilities.</p>
 <hr>
 <h2>Core Systems</h2>
 <h3>AudioSystem (Music Tracks)</h3>
 <p><strong>Primary playback system for chart-synced music</strong></p>
 <h4>Architecture</h4>
 <ul>
-<li><strong>Double-buffered streaming</strong>: Two 2-second PCM buffers per track, alternating for seamless playback</li>
+<li><strong>Triple-buffered streaming</strong>: Three 2-second PCM buffers per track, alternating for seamless playback</li>
 <li><strong>Async refill thread</strong>: Background loading prevents audio dropouts</li>
 <li><strong>Multi-track sync</strong>: Up to 3 simultaneous tracks (inst, voices1, voices2) stay frame-perfect</li>
 </ul>
@@ -51,7 +51,7 @@ TOTAL_BUFFER_FRAMES = 96620  // At 44.1kHz
 </ul>
 <hr>
 <h3>DecoderStream</h3>
-<p><strong>Individual audio track with double-buffered streaming</strong></p>
+<p><strong>Individual audio track with triple-buffered streaming</strong></p>
 <h4>Buffer Management</h4>
 <ul>
 <li><code>pcmBufferA</code> / <code>pcmBufferB</code> - Alternating 2-second buffers</li>
@@ -100,7 +100,7 @@ Switch to buffer B → Start loading A (2-4s) → Seamless playback
 Feature | AudioSystem | AudioMixerManager
 -- | -- | --
 Use case | Chart music | UI/ambient
-Buffering | Double-buffered 2s chunks | Full file in RAM (SFX) or streaming (tracks)
+Buffering | Triple-buffered 2s chunks | Full file in RAM (SFX) or streaming (tracks)
 Sync | Frame-perfect multi-track | Independent playback
 Looping | No | Yes (tracks only)
 Pitch shift | Yes (Signalsmith) | No
