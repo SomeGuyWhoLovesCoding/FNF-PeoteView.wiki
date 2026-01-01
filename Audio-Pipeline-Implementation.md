@@ -14,7 +14,7 @@ This audio system provides three main components:
 2. **AudioMixerManager** - Real-time background music and sound effects mixer
 3. **Platform-specific audio device detection** (Windows)
 
-The system uses [[miniaudio](https://miniaud.io/)](https://miniaud.io/) for cross-platform audio I/O, [[signalsmith-stretch](https://github.com/Estrol/signalsmith-stretch)](https://github.com/Estrol/signalsmith-stretch) for time-stretching, and [[stb_vorbis](https://github.com/nothings/stb/blob/master/stb_vorbis.c)](https://github.com/nothings/stb/blob/master/stb_vorbis.c) for Vorbis decoding.
+The system uses [miniaudio](https://miniaud.io/) for cross-platform audio I/O, [signalsmith-stretch](https://github.com/Estrol/signalsmith-stretch) for time-stretching, and [stb_vorbis](https://github.com/nothings/stb/blob/master/stb_vorbis.c) for Vorbis decoding.
 
 ## Features
 
