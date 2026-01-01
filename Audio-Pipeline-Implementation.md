@@ -43,12 +43,12 @@ The core music playback system supporting multiple synchronized audio tracks.
 
 ```
 [PADDING_MS] [BUFFER_MS] [PADDING_MS]
-    50ms        500ms        50ms
+    100ms        750ms        100ms
 ```
 
 - Refills when playback reaches nearly halfway through buffer
 - Padding enables smooth seeking and continuity
-- Total buffer: ~600ms with automatic refilling
+- Total buffer: 950ms with automatic refilling
 
 ## API Reference
 
