@@ -155,7 +155,7 @@ Then, you just `lime test hl` and everything runs good!
 
 : Helper (reorganized stuff and stuff)
 
-- MichiMax
+- MichiHax
 
 : Person who literally rewrote the whole setup part. Thank you. 
 
