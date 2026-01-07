@@ -43,40 +43,47 @@ Hashlink 1.15 (located at hashlinkBuildXmls/hl)
 
 # Setup
 
-You must have haxe 4.3.6 (and newer) installed.
+First, install Visual Studio 2022 from: https://aka.ms/vs/17/release/vs_community.exe (yes it is safe, it is an oficial Microsoft download)
 
-Instll these haxelibs:
+Then, in the setup, check "Desktop Development with C++", and in installation details, check Windows 10 SDK (10.0.19041.0) and "MSVC v143 - VS 2022 C++ x64/x86 build tools"
 
-Lime - Clone [this lime fork](https://github.com/SomeGuyWhoLovesCoding/lime), do ``haxelib dev lime [path you cloned the fork at]``, THEN do ``lime rebuild tools`` and ``lime rebuild <platform>``, and for future rebuilds you just do the same ``lime rebuild <platform>``.
+Install Haxe from: https://haxe.org, then open a terminal and do `haxelib setup C:\haxelib` then install these haxelibs:
 
-Peote-view - ``haxelib install peote-view``
+# Installing the lime fork
 
-HXCPP - ``haxelib install hxcpp``
+do `haxelib git lime https://github.com/SomeGuyWhoLovesCoding/lime`
 
-Format - ``haxelib install format`` (This one is also used in peote-view for `TextureData.fromFormatPNG`)
+Then do `haxelib dev C:\haxelib\lime\git`
 
-Input2Action - ``haxelib install input2action`` (will install 2 dependencies)
+THEN do `haxelib run lime setup` and if it says a library is missing, install it doing `haxelib install [library name]`
 
-CustomTitleBar - ``haxelib git customtitlebar https://github.com/Blossomical/customtitlebar.git`` (thank you so fuckin much blossomical)
+Then `lime rebuild tools`
 
-After that, make sure that you are on this screen after running ``haxelib lime setup``:
+And once that finishes,`lime rebuild windows`, and if it says a library is missing, install it doing `haxelib install [library name]`
 
-**Windows (10 OR GREATER)**
+# Installing other required haxelibs
 
-<img alt="image" src="https://github.com/user-attachments/assets/5ec88cb9-c34c-41dc-8d53-60750275e0e3" />
+Peote-view - do `haxelib install peote-view` in a terminal
 
-And press "y" to go to the download page for visual studio.
+HXCPP - `haxelib install hxcpp`
 
-PRESS COMMUNITY!!
-<img alt="image" src="https://github.com/user-attachments/assets/ece22097-1b65-4d7c-adb9-7c37f6efa588" />
+Format - `haxelib install format` (This one is also used in peote-view for TextureData.fromFormatPNG)
 
-And it'll automatically download the setup executable for you.
+Input2Action - `haxelib install input2action` (will install 2 dependencies)
 
-Make sure that you're looking at this window:<img width="576" height="138" alt="image" src="https://github.com/user-attachments/assets/f056798f-aeac-41d4-9f29-daa96dbe4e97" />
+CustomTitleBar - `haxelib git customtitlebar https://github.com/SomeGuyWhoLovesCoding/customtitlebar.git`
 
-Then, you want to go to the Windows 10 SDK (10.0.19041) and MSVC v143 - VS 2022 C++ x64/x86 build tools (Latest). That's literally it.
+# Building
 
-(Oh yeah and it requires at least 6GB of free storage space on a drive to install btw)
+Download the ZIP by going to "Code" and then "Download ZIP"
+
+Extract the ZIP, and then go into the extracted folder.
+
+Open a terminal in the extracted folder by going to the path bar and typing "cmd"
+
+Then, once in the terminal, do `lime test windows` and wait.
+
+With that, the engine should be built at `[path where you extracted the ZIP]/bin/Windows/bin`
 
 **Linux (DEBIAN/UBUNTU)**
 
@@ -147,6 +154,10 @@ Then, you just `lime test hl` and everything runs good!
 - SIG7Pro
 
 : Helper (reorganized stuff and stuff)
+
+- MichiMax
+
+: Person who literally rewrote the whole setup part. Thank you. 
 
 # Frequently Asked Questions
 
