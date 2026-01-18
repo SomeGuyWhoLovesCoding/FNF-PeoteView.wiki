@@ -161,22 +161,16 @@ Then, you just `lime test hl` and everything runs good!
 
 # Frequently Asked Questions
 
-Q1. Funkin' View takes a very long time to boot! What should I do!?
+Q1. Funkin' View's codebase is very hard to understand.
 
-A1. Just reboot your computer and everything will be fine.
+A1. I mean, what did you expect? It's written in a very low level programming language and I recommend that you learn it before digging around the repository.
 
-- Explanation: My co-programmer jobf AKA half had experienced the issue half an hour before writing this first FAQ.
+Q2. Why do you use static variables for the program and buffer? Isn't that like, unclean?
 
-Q2. Funkin' View's codebase is very hard to understand.
-
-A2. I mean, what did you expect? It's written in a very low level programming language and I recommend that you learn it before digging around the repository.
-
-Q3. Why do you use static variables for the program and buffer? Isn't that like, unclean?
-
-A3. I use static variables to cache the memory inside the app before it was closed.
+A2. I use static variables to cache the memory inside the app before it was closed.
 
 - Explanation: It's obvious. Look in a class on the "structures" package.
 
-Q4. My game won't open when compiling with `-D FV_PROFILE`. What should I do?
+Q3. My game won't open when compiling with `-D FV_PROFILE`. What should I do?
 
-A4. This is a normal issue I've experienced, so for now, you can delete the `haxe` and `obj` folders and try again.
+A3. This is a normal issue I've experienced from hxcpp's tracy profiler implementation, so for now, you can delete the `haxe` and `obj` folders and try again.
