@@ -11,7 +11,7 @@ lime test hl // supported on both windows and linux
 
 (taking inspiration from lime's "supported targets" section all the way at the end)
 
-# Optimizations included
+## Optimizations included
 
 Optimizations that were ingrained into this "wholesome" fnf rewrite (listed in alphabetical order) is:
 
@@ -37,11 +37,11 @@ And that was all Funkin' View has to offer!
 
 PS. Windows Developers are geniuses like what logic made them think "oh, we should do this "memory-mapping" idea for performance-critical applications".
 
-# Preinstalled packages
+## Preinstalled packages
 
 Hashlink 1.15 (located at hashlinkBuildXmls/hl)
 
-# Setup
+## Setup
 
 First, install Visual Studio 2022 from: https://aka.ms/vs/17/release/vs_community.exe (yes it is safe, it is an oficial Microsoft download)
 
@@ -49,7 +49,7 @@ Then, in the setup, check "Desktop Development with C++", and in installation de
 
 Install Haxe from: https://haxe.org, then open a terminal and do `haxelib setup C:\haxelib` then install these haxelibs:
 
-# Installing the lime fork
+## Installing the lime fork
 
 do `haxelib git lime https://github.com/SomeGuyWhoLovesCoding/lime`
 
@@ -61,7 +61,7 @@ Then `lime rebuild tools`
 
 And once that finishes,`lime rebuild windows`, and if it says a library is missing, install it doing `haxelib install [library name]`
 
-# Installing other required haxelibs
+## Installing other required haxelibs
 
 Peote-view - do `haxelib install peote-view` in a terminal
 
@@ -73,7 +73,7 @@ Input2Action - `haxelib install input2action` (will install 2 dependencies)
 
 CustomTitleBar - `haxelib git customtitlebar https://github.com/SomeGuyWhoLovesCoding/customtitlebar.git`
 
-# Building
+## Building
 
 Download the ZIP by going to "Code" and then "Download ZIP"
 
@@ -117,7 +117,7 @@ Then, you just `lime test hl` and everything runs good!
 
 ...but except if you want to switch your hl version you have to recompile all the xml's...isn't that required...? Yes. It is required.
 
-# Credits
+## Credits
 
 - SomeGuyWhoLikesCoding
 
