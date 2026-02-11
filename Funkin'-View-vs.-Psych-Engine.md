@@ -4,7 +4,7 @@
 > [!NOTE]  
 > Most of this documentation was generated with claude.ai, and had made adjustments by the person who proofreads it.
 
-# Inputs
+## Inputs
 
 Psych Engine uses a simpler main loop that didn't require forking lime, but this results in frame-dependent input latency.
 
@@ -12,11 +12,11 @@ Funkin' View's dedicated input sub-loop provides lower latency and more predicta
 
 The sleep rate is the rate of the smallest dividend of a frame time over 500us, which is what makes the input frame-independant whilst having buttery smooth visuals.
 
-# Note System
+## Note System
 
 Unlike psych engine, which uses a modified version of fnf's og note system, funkin' view makes the use of note pooling (an optimization to improve performance and reduce memory footprint), along with support for custom note types (if implemented correctly per the planned noteskin editor documentation).
 
-# Chart Format
+## Chart Format
 
 Funkin' View streams notes as POD (Plain Old Data) objects that are reused from a pool, drastically reducing memory footprint through memory-mapped IO.
 
@@ -28,13 +28,13 @@ And, lastly, multi-vocal support is automatically detected and converted from th
 
 TL;DR Psych Engine's chart format is easily convertible to funkin' view's, at the cost of inconsistencies.
 
-# Characters
+## Characters
 
 If you need to iterate on character sprites quickly, Psych Engine's in-game editor saves time; funkin' view requires you to drag and drop your character into your folder, whilst renaming the image and data file so the game recognizes it.
 
 Characters are organized in a separate folder rather than having image and data files mixed in shared directories, like on Psych Engine.
 
-# Audio System (ft. Music time)
+## Audio System (ft. Music time)
 
 Flixel uses OpenAL with 20ms granularity, which causes sync issues with multi-track audio as vocals go offsync if you try to set the time of the inst and vocals at the same time.
 
@@ -46,7 +46,7 @@ This also addresses imprecise seeking by utilizing a double-buffered system to m
 
 TL;DR Funkin' View's audio system has near-perfect sync depending on what audio format you use (mostly FLAC), and more importantly, pitch independant playback rate.
 
-# Menus
+## Menus
 
 On Psych Engine, the main menu and credits each have separate FlxState instances.
 
@@ -54,7 +54,7 @@ Funkin' View integrates these as submenus within the pause screen, with a planne
 
 Credits function as an alternate version of the freeplay menu.
 
-# Main Loop
+## Main Loop
 
 Psych Engine runs at 64fps due to its millisecond-precision main loop.
 
@@ -62,13 +62,13 @@ Funkin' View uses a microsecond-precision main loop. Here are the following that
 
 - 0.5ms on Windows with high-resolution timers, available since Windows 10 v1803+
 
-- undocumented NTDLL function "NtSetTimerResolution"
+- SDL3 SleepPrecise premise
 
-# Custom Fonts
+## Custom Fonts
 
 Psych Engine tries to obtain a custom font system by either using a lua script to replace the literal vcr font file by renaming it to be the same as the one in assets/shared/fonts.
 
-Funkin' View on the other hand uses a font system utilizing a library known as [fontbm](), in which it automatically generates font atlases for you whenever you first try to load them. Before processing, your custom font is copied over to the assets folder because fontbm is there for it.
+Funkin' View, on the other hand, uses a font system utilizing a library known as [fontbm](), in which it automatically generates font atlases for you whenever you first try to load them. Before processing, your custom font is copied over to the assets folder because fontbm is there for it.
 
 # Conclusion
 
