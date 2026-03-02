@@ -23,13 +23,13 @@ Optimizations that were ingrained into this "wholesome" fnf rewrite (listed in a
 
 - Object Pooling: Also obvious, but simply reuses a dead object. Used for the freeplay selection text and icon stuff, and notes and sustains.
 
-- Packer Atlas: Never done yet but will be for the characters.
-
 - Static Buffer and Program cache: Just there for a bit of muddiness in the code's structure but helps improve loading times excellently! Used in every single menu you can think of in Funkin' View.
 
 - Subtextures: Simple. Just clip a certain part of the image and have it present a sprite animation. Heavily used in sparrow atlas, and even simple stuff such as the icon grid, the note spritesheets, the pause menu sheet, etc etc. you name it.
 
-- Audio System: Utilizes 2 sliding PCM windows, for smooth efficient playback across formats with threaded decoding. Background Music & SFX systems utilize a standard caching system in them.
+- Animate Atlas: A complicated at first symbol-driven animation format optimized for VRAM in exchange for rendering efficiency. Used for characters and even the GF character herself, considering it was even needed.
+
+- Audio System: Utilizes 2 sliding PCM windows, for smooth efficient playback across formats with threaded decoding, further accelerated by SSE2 (built into all x86-64 cpu's that have ever existed: gold mine). Background Music & SFX systems utilize a standard caching system in them. Finally, its dedicated optimized version of [stb_vorbis](https://github.com/SomeGuyWhoLovesCoding/FNF-PeoteView/blob/official/src/miniaudio/extras/stb_vorbis.c) that exclusively optimizes playback for performance, which is what 95% of all fnf mods use for music nowadays.
 
 And that was all Funkin' View has to offer!
 
@@ -49,9 +49,9 @@ Then, in the setup, check "Desktop Development with C++", and in installation de
 
 Install Haxe from: https://haxe.org, then open a terminal and do `haxelib setup C:\haxelib` then install these haxelibs:
 
-## Installing the lime fork
+## Installing lime (fork)
 
-do `haxelib git lime https://github.com/SomeGuyWhoLovesCoding/lime`
+`haxelib git lime https://github.com/SomeGuyWhoLovesCoding/lime`
 
 Then do `haxelib dev C:\haxelib\lime\git`
 
@@ -61,9 +61,9 @@ Then `lime rebuild tools`
 
 And once that finishes,`lime rebuild windows`, and if it says a library is missing, install it doing `haxelib install [library name]`
 
-## Installing other required haxelibs
+## Installing the main haxe libraries for this project
 
-Peote-view - do `haxelib install peote-view` in a terminal
+Peote-view (fork) - `haxelib git peote-view_funkinview https://github.com/SomeGuyWhoLovesCoding/peote-view.git`
 
 HXCPP - `haxelib install hxcpp`
 
