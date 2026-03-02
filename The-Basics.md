@@ -87,8 +87,6 @@ With that, the engine should be built at `[path where you extracted the ZIP]/bin
 
 **Linux (DEBIAN/UBUNTU)**
 
-*Make sure you are specifically on x11 for Funkin' View to work.*
-
 Run the file named ``setup-linux.bash``.
 
 And you're all set up!
