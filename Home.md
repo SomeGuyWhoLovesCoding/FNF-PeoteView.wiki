@@ -5,4 +5,4 @@ Here, you will learn all about how Funkin' View works under the hood, in the mos
 
 In this page, you will be looking around all of the most cohesive pages you will ever read from the existence of man.
 
-Refer to The Basics for simple knowledge about funkin' view's source code, if you prefer not to read all of its code manually.
+Refer to [The Basics](https://github.com/SomeGuyWhoLovesCoding/FNF-PeoteView/wiki/The-Basics) for simple knowledge about funkin' view's source code, if you prefer not to read all of its code manually.
