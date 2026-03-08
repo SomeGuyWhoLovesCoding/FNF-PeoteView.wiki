@@ -65,7 +65,7 @@ And once that finishes,`lime rebuild windows`, and if it says a library is missi
 
 Peote-view (fork) - `haxelib git peote-view_funkinview https://github.com/SomeGuyWhoLovesCoding/peote-view.git`
 
-HXCPP - `haxelib install hxcpp`
+HXCPP (fork) - `haxelib git hxcpp https://github.com/SomeGuyWhoLovesCoding/hxcpp-sgwlfnf.git`
 
 Format - `haxelib install format` (This one is also used in peote-view for TextureData.fromFormatPNG)
 
