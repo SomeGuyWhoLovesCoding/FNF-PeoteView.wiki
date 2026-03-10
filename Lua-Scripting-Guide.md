@@ -35,14 +35,14 @@ These functions are called automatically by the engine if you define them in you
 | `stepHit(step)` | `step: number` | On every conductor step |
 | `beatHit(beat)` | `beat: number` | On every conductor beat |
 | `measureHit(measure)` | `measure: number` | On every conductor measure |
-| `hitNote(songTime, index, duration, type, timing, notesInOne)` | see below | When a note is successfully hit |
-| `hitNotePost(...)` / `postHitNote(...)` | same as `hitNote` | After note hit logic completes |
-| `missNote(note, notesInOne)` | `note: MetaNote, notesInOne: Int64` | When a note is missed |
-| `missNotePost(note, notesInOne)` / `postMissNote(...)` | same as `missNote` | After note miss logic completes |
-| `completeSustain(note)` | `note: MetaNote` | When a hold note is fully completed |
-| `completeSustainPost(note)` / `postCompleteSustain(note)` | `note: MetaNote` | After sustain complete logic |
-| `releaseSustain(note)` | `note: MetaNote` | When the player releases a hold early |
-| `releaseSustainPost(note)` / `postReleaseSustain(note)` | `note: MetaNote` | After sustain release logic |
+| `hitNote(songTime, index, duration, type, timing, notesInOne)` | see [Note Callbacks](#note-callbacks) | When a note is successfully hit |
+| `hitNotePost(songTime, index, duration, type, timing, notesInOne)` / `postHitNote(...)` | same as `hitNote` | After note hit logic completes |
+| `missNote(songTime, index, duration, type, notesInOne)` | see [Note Callbacks](#note-callbacks) | When a note is missed |
+| `missNotePost(songTime, index, duration, type, notesInOne)` / `postMissNote(...)` | same as `missNote` | After note miss logic completes |
+| `completeSustain(songTime, index, duration, type)` | see [Note Callbacks](#note-callbacks) | When a hold note is fully completed |
+| `completeSustainPost(songTime, index, duration, type)` / `postCompleteSustain(...)` | same as `completeSustain` | After sustain complete logic |
+| `releaseSustain(songTime, index, duration, type)` | see [Note Callbacks](#note-callbacks) | When the player releases a hold early |
+| `releaseSustainPost(songTime, index, duration, type)` / `postReleaseSustain(...)` | same as `releaseSustain` | After sustain release logic |
 | `gameOver()` | — | When the player dies |
 | `gameOverPost()` / `postGameOverPost()` | — | After game over logic completes |
 | `dispose()` | — | When the playfield is being torn down |
@@ -50,18 +50,43 @@ These functions are called automatically by the engine if you define them in you
 
 > **Note on `Post`/`post` variants:** Most callbacks have a `Post`/`post` alternative name. Both are called every time — pick whichever naming convention you prefer and stay consistent.
 
-#### `hitNote` arguments
+---
 
-Unlike most note callbacks, `hitNote` receives the note's fields unpacked as individual arguments rather than a table.
+## Note Callbacks
+
+All note-related callbacks receive the note's fields unpacked as individual arguments rather than a table. The exact set of arguments varies by callback type.
+
+### Hit callbacks — `hitNote`, `hitNotePost`, `postHitNote`
 
 | Argument | Type | Description |
 |---|---|---|
-| `songTime` | number | The note's position converted to song time in milliseconds |
+| `songTime` | number | The note's position in song time (milliseconds) |
 | `index` | number | The note's index within its strumline |
 | `duration` | number | Hold length in milliseconds (`0` for tap notes) |
 | `type` | number | The lane/type index of the note |
 | `timing` | number | Hit offset in milliseconds — negative means early, positive means late |
 | `notesInOne` | number | Number of notes stacked at this position (typically `1`) |
+
+### Miss callbacks — `missNote`, `missNotePost`, `postMissNote`
+
+| Argument | Type | Description |
+|---|---|---|
+| `songTime` | number | The note's position in song time (milliseconds) |
+| `index` | number | The note's index within its strumline |
+| `duration` | number | Hold length in milliseconds (`0` for tap notes) |
+| `type` | number | The lane/type index of the note |
+| `notesInOne` | number | Number of notes stacked at this position (typically `1`) |
+
+> Miss callbacks do not receive a `timing` argument — there is no hit offset on a miss.
+
+### Sustain callbacks — `completeSustain`, `completeSustainPost`, `postCompleteSustain`, `releaseSustain`, `releaseSustainPost`, `postReleaseSustain`
+
+| Argument | Type | Description |
+|---|---|---|
+| `songTime` | number | The note's position in song time (milliseconds) |
+| `index` | number | The note's index within its strumline |
+| `duration` | number | Hold length in milliseconds |
+| `type` | number | The lane/type index of the note |
 
 ---
 
