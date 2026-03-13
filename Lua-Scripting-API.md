@@ -30,7 +30,7 @@ These are Lua functions your script can define. They are called automatically by
 | Function | Arguments | Notes |
 |---|---|---|
 | `create()` | — | Called once on script load, before `createPost`. |
-| `createPost()` | — | Called after the playfield finishes initializing. |
+| `createPost()` | — | Called after the playfield finishes initializing. This function is recommended for use when you are creating stages. |
 | `update(deltaTime)` | `deltaTime: Float` | Called every frame before gameplay updates. |
 | `updatePost(deltaTime)` | `deltaTime: Float` | Called every frame after gameplay updates. Also available as `postUpdate`. |
 | `render()` | — | Called every render frame. |
@@ -259,7 +259,7 @@ local mySprite = "box"
 local myBuf    = "myBuffer"
 local myProg   = "myProgram"
  
-function create()
+function createPost()
     customBufferNew(myBuf, 64)
     customProgramNew(myProg, myBuf)
     addTextureToProgram(myProg, "images/myTexture.png")
