@@ -295,42 +295,42 @@ setDisplayAngle(fromDisplay, rotation)
 
 Named colors are matched case-insensitively, so `"white"`, `"White"`, and `"WHITE"` all resolve to the same value.
 
-| Name | Hex | Preview |
-|---|---|---|
-| `Black` | `0xFF000000` | ![](https://placehold.co/40x20/000000/000000) |
-| `White` | `0xFFFFFFFF` | ![](https://placehold.co/40x20/FFFFFF/FFFFFF) |
-| `Grey` | `0xFF808080` | ![](https://placehold.co/40x20/808080/808080) |
-| `Grey1` | `0xFF1A1A1A` | ![](https://placehold.co/40x20/1A1A1A/1A1A1A) |
-| `Grey2` | `0xFF333333` | ![](https://placehold.co/40x20/333333/333333) |
-| `Grey3` | `0xFF4D4D4D` | ![](https://placehold.co/40x20/4D4D4D/4D4D4D) |
-| `Grey4` | `0xFF666666` | ![](https://placehold.co/40x20/666666/666666) |
-| `Grey5` | `0xFF999999` | ![](https://placehold.co/40x20/999999/999999) |
-| `Grey6` | `0xFFB3B3B3` | ![](https://placehold.co/40x20/B3B3B3/B3B3B3) |
-| `Grey7` | `0xFFCCCCCC` | ![](https://placehold.co/40x20/CCCCCC/CCCCCC) |
-| `Red` | `0xFFFF0000` | ![](https://placehold.co/40x20/FF0000/FF0000) |
-| `Red1` | `0xFFFF3333` | ![](https://placehold.co/40x20/FF3333/FF3333) |
-| `Red2` | `0xFFFF6666` | ![](https://placehold.co/40x20/FF6666/FF6666) |
-| `Red3` | `0xFFFF9999` | ![](https://placehold.co/40x20/FF9999/FF9999) |
-| `Green` | `0xFF00FF00` | ![](https://placehold.co/40x20/00FF00/00FF00) |
-| `Green1` | `0xFF33FF33` | ![](https://placehold.co/40x20/33FF33/33FF33) |
-| `Green2` | `0xFF66FF66` | ![](https://placehold.co/40x20/66FF66/66FF66) |
-| `Green3` | `0xFF99FF99` | ![](https://placehold.co/40x20/99FF99/99FF99) |
-| `Blue` | `0xFF0000FF` | ![](https://placehold.co/40x20/0000FF/0000FF) |
-| `Blue1` | `0xFF3333FF` | ![](https://placehold.co/40x20/3333FF/3333FF) |
-| `Blue2` | `0xFF6666FF` | ![](https://placehold.co/40x20/6666FF/6666FF) |
-| `Blue3` | `0xFF9999FF` | ![](https://placehold.co/40x20/9999FF/9999FF) |
-| `Yellow` | `0xFFFFFF00` | ![](https://placehold.co/40x20/FFFF00/FFFF00) |
-| `Magenta` | `0xFFFF00FF` | ![](https://placehold.co/40x20/FF00FF/FF00FF) |
-| `Cyan` | `0xFF00FFFF` | ![](https://placehold.co/40x20/00FFFF/00FFFF) |
-| `Gold` | `0xFFFFD700` | ![](https://placehold.co/40x20/FFD700/FFD700) |
-| `Orange` | `0xFFFFA500` | ![](https://placehold.co/40x20/FFA500/FFA500) |
-| `Brown` | `0xFF8B4513` | ![](https://placehold.co/40x20/8B4513/8B4513) |
-| `Purple` | `0xFF800080` | ![](https://placehold.co/40x20/800080/800080) |
-| `Pink` | `0xFFFF69B4` | ![](https://placehold.co/40x20/FF69B4/FF69B4) |
-| `Lime` | `0xFFBFFF00` | ![](https://placehold.co/40x20/BFFF00/BFFF00) |
-
 > [!NOTE]
-> Hex values are in `0xAARRGGBB` format (the engine's native format). For CSS/HTML contexts the equivalent is `rgba(RR, GG, BB, AA/255)` — for example `0xFFFF0000` is `rgba(255, 0, 0, 1.0)` (fully opaque red).
+> Hex values are shown in both the engine's Lua-facing format (`0xAARRGGBB`) and as HTML `rgba()` for reference. The internal `Color.hx` constants use `0xRRGGBBAA` byte order, which is the reverse.
+
+| Name | `0xAARRGGBB` | `rgba()` | Preview |
+|---|---|---|---|
+| `Black` | `0xFF000000` | `rgba(0, 0, 0, 1.0)` | ![](https://placehold.co/40x20/000000/000000) |
+| `White` | `0xFFFFFFFF` | `rgba(255, 255, 255, 1.0)` | ![](https://placehold.co/40x20/FFFFFF/FFFFFF) |
+| `Grey` | `0xFF7F7F7F` | `rgba(127, 127, 127, 1.0)` | ![](https://placehold.co/40x20/7F7F7F/7F7F7F) |
+| `Grey1` | `0xFF1F1F1F` | `rgba(31, 31, 31, 1.0)` | ![](https://placehold.co/40x20/1F1F1F/1F1F1F) |
+| `Grey2` | `0xFF3F3F3F` | `rgba(63, 63, 63, 1.0)` | ![](https://placehold.co/40x20/3F3F3F/3F3F3F) |
+| `Grey3` | `0xFF5F5F5F` | `rgba(95, 95, 95, 1.0)` | ![](https://placehold.co/40x20/5F5F5F/5F5F5F) |
+| `Grey4` | `0xFF7F7F7F` | `rgba(127, 127, 127, 1.0)` | ![](https://placehold.co/40x20/7F7F7F/7F7F7F) |
+| `Grey5` | `0xFF9F9F9F` | `rgba(159, 159, 159, 1.0)` | ![](https://placehold.co/40x20/9F9F9F/9F9F9F) |
+| `Grey6` | `0xFFBFBFBF` | `rgba(191, 191, 191, 1.0)` | ![](https://placehold.co/40x20/BFBFBF/BFBFBF) |
+| `Grey7` | `0xFFDFDFDF` | `rgba(223, 223, 223, 1.0)` | ![](https://placehold.co/40x20/DFDFDF/DFDFDF) |
+| `Red` | `0xFFFF0000` | `rgba(255, 0, 0, 1.0)` | ![](https://placehold.co/40x20/FF0000/FF0000) |
+| `Red1` | `0xFF3F0000` | `rgba(63, 0, 0, 1.0)` | ![](https://placehold.co/40x20/3F0000/3F0000) |
+| `Red2` | `0xFF7F0000` | `rgba(127, 0, 0, 1.0)` | ![](https://placehold.co/40x20/7F0000/7F0000) |
+| `Red3` | `0xFFBF0000` | `rgba(191, 0, 0, 1.0)` | ![](https://placehold.co/40x20/BF0000/BF0000) |
+| `Green` | `0xFF00FF00` | `rgba(0, 255, 0, 1.0)` | ![](https://placehold.co/40x20/00FF00/00FF00) |
+| `Green1` | `0xFF003F00` | `rgba(0, 63, 0, 1.0)` | ![](https://placehold.co/40x20/003F00/003F00) |
+| `Green2` | `0xFF007F00` | `rgba(0, 127, 0, 1.0)` | ![](https://placehold.co/40x20/007F00/007F00) |
+| `Green3` | `0xFF00BF00` | `rgba(0, 191, 0, 1.0)` | ![](https://placehold.co/40x20/00BF00/00BF00) |
+| `Blue` | `0xFF0000FF` | `rgba(0, 0, 255, 1.0)` | ![](https://placehold.co/40x20/0000FF/0000FF) |
+| `Blue1` | `0xFF00003F` | `rgba(0, 0, 63, 1.0)` | ![](https://placehold.co/40x20/00003F/00003F) |
+| `Blue2` | `0xFF00007F` | `rgba(0, 0, 127, 1.0)` | ![](https://placehold.co/40x20/00007F/00007F) |
+| `Blue3` | `0xFF0000BF` | `rgba(0, 0, 191, 1.0)` | ![](https://placehold.co/40x20/0000BF/0000BF) |
+| `Yellow` | `0xFFFFFF00` | `rgba(255, 255, 0, 1.0)` | ![](https://placehold.co/40x20/FFFF00/FFFF00) |
+| `Magenta` | `0xFFFF00FF` | `rgba(255, 0, 255, 1.0)` | ![](https://placehold.co/40x20/FF00FF/FF00FF) |
+| `Cyan` | `0xFF00FFFF` | `rgba(0, 255, 255, 1.0)` | ![](https://placehold.co/40x20/00FFFF/00FFFF) |
+| `Gold` | `0xFFFFD700` | `rgba(255, 215, 0, 1.0)` | ![](https://placehold.co/40x20/FFD700/FFD700) |
+| `Orange` | `0xFFFFA500` | `rgba(255, 165, 0, 1.0)` | ![](https://placehold.co/40x20/FFA500/FFA500) |
+| `Brown` | `0xFF8B4513` | `rgba(139, 69, 19, 1.0)` | ![](https://placehold.co/40x20/8B4513/8B4513) |
+| `Purple` | `0xFF800080` | `rgba(128, 0, 128, 1.0)` | ![](https://placehold.co/40x20/800080/800080) |
+| `Pink` | `0xFFFFC0CB` | `rgba(255, 192, 203, 1.0)` | ![](https://placehold.co/40x20/FFC0CB/FFC0CB) |
+| `Lime` | `0xFFCCFF00` | `rgba(204, 255, 0, 1.0)` | ![](https://placehold.co/40x20/CCFF00/CCFF00) |
  
 ---
  
