@@ -9,13 +9,20 @@ A LuaJIT-powered scripting layer for **Funkin' View** that lets chart creators h
  
 ## Architecture Overview
  
-The system is composed of three main classes:
+The system is composed of two main lua classes:
  
 | Class | Responsibility |
 |---|---|
 | `FunkinViewLua` | Top-level manager. Loads `.lua` files, routes function calls to all active VM instances. |
 | `FunkinViewLuaScript` | Wraps a single Lua VM (`llua.State`). Handles callback registration. |
+
+And also, there are 3 main components that will be included:
+
+| Class | Responsibility |
+|---|---|
 | `CustomLuaSpriteComponent` | Exposes sprite/text/program/buffer APIs to Lua scripts. |
+| `CustomLuaActorsComponent` | Exposes animated sprite (`Actor`) APIs to Lua scripts. |
+| `CustomPlayFieldComponent` | Exposes `PlayField` component APIs to Lua scripts. |
  
 Scripts are loaded from the chart's directory. Optionally, a stage-specific script can be placed at `stages/<stageName>.lua` relative to the chart root and will be loaded automatically.
  
