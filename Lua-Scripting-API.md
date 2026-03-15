@@ -1,9 +1,9 @@
 > [!NOTE]
 Note: This document was AI-generated via claude sonnet 4.6 and is a work in progress. Things may change in the future.
 
-# FunkinView Lua Scripting System
+# FunkinView Lua Scripting
  
-A LuaJIT-powered scripting layer for **Funkin' View** that allows chart creators to hook into gameplay events, create custom visual elements, and manipulate the playfield at runtime.
+A LuaJIT-powered scripting layer for **Funkin' View** that lets chart creators hook into gameplay events, create custom visual elements, and manipulate the playfield at runtime.
  
 ---
  
@@ -17,35 +17,35 @@ The system is composed of three main classes:
 | `FunkinViewLuaScript` | Wraps a single Lua VM (`llua.State`). Handles callback registration. |
 | `CustomLuaSpriteComponent` | Exposes sprite/text/program/buffer APIs to Lua scripts. |
  
-Scripts are loaded from the chart's directory and, optionally, a stage-specific `.lua` file at `stages/<stageName>.lua`.
+Scripts are loaded from the chart's directory. Optionally, a stage-specific script can be placed at `stages/<stageName>.lua` relative to the chart root and will be loaded automatically.
  
 ---
  
 ## Lifecycle Callbacks
  
-These are Lua functions your script can define. They are called automatically by the engine at the appropriate time.
+These are Lua functions your script can define. They are called automatically by the engine at the appropriate point in the gameplay lifecycle.
  
 ### Core
  
 | Function | Arguments | Notes |
 |---|---|---|
 | `create()` | — | Called once on script load, before `createPost`. |
-| `createPost()` | — | Called after the playfield finishes initializing. This function is recommended for use when you are creating stages. |
-| `update(deltaTime)` | `deltaTime: Float` | Called every frame before gameplay updates. |
-| `updatePost(deltaTime)` | `deltaTime: Float` | Called every frame after gameplay updates. Also available as `postUpdate`. |
+| `createPost()` | — | Called after the playfield finishes initializing. **Recommended entry point for stage setup.** |
+| `update(deltaTime)` | `deltaTime: Float` | Called every frame before gameplay logic updates. |
+| `updatePost(deltaTime)` | `deltaTime: Float` | Called every frame after gameplay logic updates. Also callable as `postUpdate`. |
 | `render()` | — | Called every render frame. |
-| `renderPost()` | — | Called after the render pass. Also available as `postRender`. |
-| `dispose()` | — | Called when the playfield is being torn down. |
-| `disposePost()` | — | Called after disposal. Also available as `postDispose`. |
+| `renderPost()` | — | Called after the render pass. Also callable as `postRender`. |
+| `dispose()` | — | Called when the playfield begins tearing down. |
+| `disposePost()` | — | Called after disposal is complete. Also callable as `postDispose`. |
  
 ### Song Events
  
 | Function | Arguments |
 |---|---|
 | `startSong(title, difficulty)` | `title: String`, `difficulty: String` |
-| `startSongPost(title, difficulty)` | Also available as `postStartSong` |
+| `startSongPost(title, difficulty)` | Also callable as `postStartSong`. |
 | `stopSong(title, difficulty)` | `title: String`, `difficulty: String` |
-| `stopSongPost(title, difficulty)` | Also available as `postStopSong` |
+| `stopSongPost(title, difficulty)` | Also callable as `postStopSong`. |
  
 ### Conductor
  
@@ -60,35 +60,35 @@ These are Lua functions your script can define. They are called automatically by
 | Function | Arguments |
 |---|---|
 | `hitNote(pos, index, duration, type, timing, notesInOne)` | |
-| `hitNotePost(...)` | Also available as `postHitNote` |
+| `hitNotePost(pos, index, duration, type, timing, notesInOne)` | Also callable as `postHitNote`. |
 | `missNote(pos, index, duration, type, notesInOne)` | |
-| `missNotePost(...)` | Also available as `postMissNote` |
+| `missNotePost(pos, index, duration, type, notesInOne)` | Also callable as `postMissNote`. |
 | `completeSustain(pos, index, duration, type)` | |
-| `completeSustainPost(...)` | Also available as `postCompleteSustain` |
+| `completeSustainPost(pos, index, duration, type)` | Also callable as `postCompleteSustain`. |
 | `releaseSustain(pos, index, duration, type)` | |
-| `releaseSustainPost(...)` | Also available as `postReleaseSustain` |
+| `releaseSustainPost(pos, index, duration, type)` | Also callable as `postReleaseSustain`. |
  
 ### Pause / Resume
  
 | Function | Arguments |
 |---|---|
 | `pause()` | — |
-| `pausePost()` | Also available as `postPause` |
+| `pausePost()` | Also callable as `postPause`. |
 | `resume()` | — |
-| `resumePost()` | Also available as `postResume` |
+| `resumePost()` | Also callable as `postResume`. |
  
 ### Game Over
  
 | Function | Arguments |
 |---|---|
 | `gameOver()` | — |
-| `gameOverPost()` | Also available as `postGameOver` |
+| `gameOverPost()` | Also callable as `postGameOver`. |
  
 ---
  
 ## Lua API Reference
  
-All functions below are callable from within any Lua script.
+All functions below are available from any loaded Lua script.
  
 ### Utility
  
@@ -101,25 +101,26 @@ trace(message)
  
 ### Buffers
  
-Buffers hold collections of `LuaSprite` elements for batch rendering.
+Buffers hold collections of sprite elements for batch rendering. You must call `updateBuffer` after modifying any element inside it.
  
 ```lua
 customBufferNew(bufferName, minSize, growSize, autoShrink)
--- Creates a new buffer.
--- bufferName: String (must not be empty)
+-- Creates a new named buffer.
+-- bufferName: String  (must not be empty or nil)
 -- minSize:    Int
--- growSize:   Int    (default: 0)
--- autoShrink: Bool   (default: false)
+-- growSize:   Int     (default: 0)
+-- autoShrink: Bool    (default: false)
  
 updateBuffer(bufferName)
--- Flushes and resubmits the buffer's data to the GPU.
+-- Flushes and re-uploads the buffer's data to the GPU.
+-- Call this after any element modification to see the change rendered.
 ```
  
 ---
  
 ### Programs
  
-A program links a buffer to a texture for rendering.
+A program links a buffer to a texture for rendering. Programs are what get added to displays.
  
 ```lua
 customProgramNew(programName, customBuffer)
@@ -127,50 +128,57 @@ customProgramNew(programName, customBuffer)
  
 addTextureToProgram(programName, texturePNG, disableAntialiasing)
 -- Loads a PNG from the assets folder and binds it to the program.
--- texturePNG:          String  (relative asset path)
+-- texturePNG:          String  (relative asset path, e.g. "images/myTexture.png")
 -- disableAntialiasing: Bool    (default: false)
  
 wipeTextureFromProgram(programName)
 -- Unbinds and removes the texture from the program.
  
 addProgramToDisplay(programName, toDisplay, isBehind, atCustomProgram)
--- Adds the program to a named display (e.g. "display", "view", "roof").
+-- Adds the program to a named display ("display", "view", or "roof").
 -- isBehind:        Bool   (default: false) — render behind existing programs
--- atCustomProgram: String (optional) — insert relative to another program
+-- atCustomProgram: String (optional) — insert relative to another named program
  
 removeProgramFromDisplay(programName, fromDisplay)
 -- Removes the program from the specified display.
+-- NOTE: When the scripting system is disposed, all programs are automatically
+-- removed from their parent displays. You only need to call this manually
+-- if you want to remove a program mid-game.
+ 
+getTextureCoordinateX(programName) --> Int  -- texture pixel width
+getTextureCoordinateY(programName) --> Int  -- texture pixel height
 ```
  
 ---
  
 ### Elements (Sprites)
  
+Sprite elements live inside buffers. After changing any property, call `updateElementToBuffer` then `updateBuffer` to push the changes to the GPU.
+ 
 ```lua
 customElementNew(elem, x, y, w, h, color)
 -- Creates a new sprite element.
--- color: String (color name or 0xAARRGGBB hex, default: "white")
+-- x, y:  Int    (position)
+-- w, h:  Float  (size / UV coordinates)
+-- color: String (color name or "0xAARRGGBB" hex, default: "white")
  
+-- Buffer management
 addElementToBuffer(elemName, bufferName)
--- Adds the element to a buffer for rendering.
- 
 removeElementFromBuffer(elemName, bufferName)
--- Removes the element from a buffer.
- 
 updateElementToBuffer(elemName, bufferName)
--- Marks the element as dirty so the buffer re-uploads it.
+-- Marks the element dirty so the buffer re-uploads it on the next updateBuffer call.
  
 -- Position
 setElementPos(elemName, x, y)
 getElementPosX(elemName) --> Float
 getElementPosY(elemName) --> Float
  
--- Size (UV coordinates)
+-- Size / UV coordinates
 setElementCoordinate(elemName, w, h)
 getElementCoordinateX(elemName) --> Float
 getElementCoordinateY(elemName) --> Float
  
--- Color
+-- Color / tint
 setElementTint(elemName, color)
 getElementTint(elemName) --> String  -- returns "0xAARRGGBB"
  
@@ -191,15 +199,17 @@ screenCenterElement(elemName, fromDisplay, axis)
  
 ### Text Elements
  
-Text elements automatically bind to a live gameplay value (e.g. `score`, `combo`).
+Text elements automatically bind to a live gameplay value (such as `score` or `combo`) and update it on screen each frame.
  
 ```lua
 customTextNew(textElem, x, y, toDisplay, text, font, color, outlineSize, outlineColor)
--- toDisplay:    String — a PlayField field name (e.g. "score", "combo", "accuracy")
--- font:         String (default: "vcr")
--- color:        String (default: "white")
--- outlineSize:  Int    (default: 0)
--- outlineColor: String (default: "black")
+-- Creates a new text element.
+-- toDisplay:    String  — a PlayField field name to track (e.g. "score", "combo", "accuracy")
+-- text:         String  — the format string displayed (use markers for styled sections, see below)
+-- font:         String  (default: "vcr")
+-- color:        String  (default: "white")
+-- outlineSize:  Int     (default: 0)
+-- outlineColor: String  (default: "black")
  
 -- Position
 setTextPos(textElem, x, y)
@@ -212,7 +222,7 @@ getTextString(textElem) --> String
  
 -- Color
 setTextColor(textElem, color)
-getTextColor(textElem) --> String
+getTextColor(textElem) --> String  -- returns "0xAARRGGBB"
  
 setTextOutlineColor(textElem, color)
 getTextOutlineColor(textElem) --> String
@@ -220,14 +230,55 @@ getTextOutlineColor(textElem) --> String
 setTextOutlineSize(textElem, size)
 getTextOutlineSize(textElem) --> Float
  
+-- Alpha (0.0 – 1.0)
+setTextAlpha(textElem, alpha)
+getTextAlpha(textElem) --> Float
+ 
 -- Centering
-screenCenterText(elemName, axis)
+screenCenterText(textElem, axis)
 -- axis: "X", "Y", or "XY"
  
 -- Visibility
-hideText(elemName)
-showText(elemName)
+hideText(textElem)
+showText(textElem)
 ```
+ 
+#### Inline Text Formatting — `setTextFormatMarkerPairs`
+ 
+Text elements support inline color formatting via marker pairs. A marker is a delimiter string embedded in your text string that switches the color (and optional outline) for everything between a pair of identical markers.
+ 
+```lua
+setTextFormatMarkerPairs(textElem, pairs)
+-- Applies a list of marker-color rules to the text element.
+-- textElem: String       — name of an existing text element
+-- pairs:    Array<Table> — list of marker definitions (see format below)
+```
+ 
+Each entry in `pairs` is a table with the following fields:
+ 
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `marker` | String | Yes | The delimiter string used in the text (e.g. `"#"`, `"^"`, `"_bold_"`) |
+| `color` | String | Yes | Color applied to text between this marker pair |
+| `outlineColor` | String | No | Outline color for this section (default: `"0x00000000"`) |
+| `outlineSize` | Float | No | Outline thickness for this section (default: `0.0`) |
+ 
+**Example:**
+ 
+```lua
+-- Text string uses markers as delimiters.
+-- "#!#" means: '#' toggles the red color, '!' is literal content, '#' toggles it off.
+customTextNew("myText", 0, 0, "display", "#Hello# ^World^", "vcr", "white")
+ 
+setTextFormatMarkerPairs("myText", {
+    { marker = "#", color = "0xffff0000" },                          -- red
+    { marker = "^", color = "0xff00ddff", outlineColor = "black", outlineSize = 2.0 }  -- cyan with outline
+})
+ 
+screenCenterText("myText", "XY")
+```
+ 
+In this example, the word `Hello` renders in red and `World` renders in cyan with a black outline.
  
 ---
  
@@ -235,24 +286,99 @@ showText(elemName)
  
 ```lua
 setDisplayAngle(fromDisplay, rotation)
--- Rotates a named display (e.g. "display", "view").
- 
-getTextureCoordinateX(programName) --> Int  -- texture pixel width
-getTextureCoordinateY(programName) --> Int  -- texture pixel height
+-- Rotates a named display (e.g. "display", "view", "roof").
 ```
  
 ---
  
-## Color Formats
- 
-Colors can be passed as:
- 
-- **Named colors** — e.g. `"white"`, `"black"`, `"red"` (resolved via `Color.defaultMap`)
-- **Hex strings** — e.g. `"0xFFFFFFFF"` (AARRGGBB format)
+### Named Color Reference
+
+Named colors are matched case-insensitively, so `"white"`, `"White"`, and `"WHITE"` all resolve to the same value.
+
+| Name | Hex | Preview |
+|---|---|---|
+| `Black` | `0xFF000000` | ![](https://placehold.co/40x20/000000/000000) |
+| `White` | `0xFFFFFFFF` | ![](https://placehold.co/40x20/FFFFFF/FFFFFF) |
+| `Grey` | `0xFF808080` | ![](https://placehold.co/40x20/808080/808080) |
+| `Grey1` | `0xFF1A1A1A` | ![](https://placehold.co/40x20/1A1A1A/1A1A1A) |
+| `Grey2` | `0xFF333333` | ![](https://placehold.co/40x20/333333/333333) |
+| `Grey3` | `0xFF4D4D4D` | ![](https://placehold.co/40x20/4D4D4D/4D4D4D) |
+| `Grey4` | `0xFF666666` | ![](https://placehold.co/40x20/666666/666666) |
+| `Grey5` | `0xFF999999` | ![](https://placehold.co/40x20/999999/999999) |
+| `Grey6` | `0xFFB3B3B3` | ![](https://placehold.co/40x20/B3B3B3/B3B3B3) |
+| `Grey7` | `0xFFCCCCCC` | ![](https://placehold.co/40x20/CCCCCC/CCCCCC) |
+| `Red` | `0xFFFF0000` | ![](https://placehold.co/40x20/FF0000/FF0000) |
+| `Red1` | `0xFFFF3333` | ![](https://placehold.co/40x20/FF3333/FF3333) |
+| `Red2` | `0xFFFF6666` | ![](https://placehold.co/40x20/FF6666/FF6666) |
+| `Red3` | `0xFFFF9999` | ![](https://placehold.co/40x20/FF9999/FF9999) |
+| `Green` | `0xFF00FF00` | ![](https://placehold.co/40x20/00FF00/00FF00) |
+| `Green1` | `0xFF33FF33` | ![](https://placehold.co/40x20/33FF33/33FF33) |
+| `Green2` | `0xFF66FF66` | ![](https://placehold.co/40x20/66FF66/66FF66) |
+| `Green3` | `0xFF99FF99` | ![](https://placehold.co/40x20/99FF99/99FF99) |
+| `Blue` | `0xFF0000FF` | ![](https://placehold.co/40x20/0000FF/0000FF) |
+| `Blue1` | `0xFF3333FF` | ![](https://placehold.co/40x20/3333FF/3333FF) |
+| `Blue2` | `0xFF6666FF` | ![](https://placehold.co/40x20/6666FF/6666FF) |
+| `Blue3` | `0xFF9999FF` | ![](https://placehold.co/40x20/9999FF/9999FF) |
+| `Yellow` | `0xFFFFFF00` | ![](https://placehold.co/40x20/FFFF00/FFFF00) |
+| `Magenta` | `0xFFFF00FF` | ![](https://placehold.co/40x20/FF00FF/FF00FF) |
+| `Cyan` | `0xFF00FFFF` | ![](https://placehold.co/40x20/00FFFF/00FFFF) |
+| `Gold` | `0xFFFFD700` | ![](https://placehold.co/40x20/FFD700/FFD700) |
+| `Orange` | `0xFFFFA500` | ![](https://placehold.co/40x20/FFA500/FFA500) |
+| `Brown` | `0xFF8B4513` | ![](https://placehold.co/40x20/8B4513/8B4513) |
+| `Purple` | `0xFF800080` | ![](https://placehold.co/40x20/800080/800080) |
+| `Pink` | `0xFFFF69B4` | ![](https://placehold.co/40x20/FF69B4/FF69B4) |
+| `Lime` | `0xFFBFFF00` | ![](https://placehold.co/40x20/BFFF00/BFFF00) |
+
+> [!NOTE]
+> Hex values are in `0xAARRGGBB` format (the engine's native format). For CSS/HTML contexts the equivalent is `rgba(RR, GG, BB, AA/255)` — for example `0xFFFF0000` is `rgba(255, 0, 0, 1.0)` (fully opaque red).
  
 ---
  
-## Example Script
+## Example Scripts
+ 
+### Simple Stage Setup
+ 
+This example shows the typical pattern for building a stage in `createPost`. A local helper function (`setupStageObject`) is used to bundle the boilerplate of creating a buffer, program, texture, and element into a single call.
+ 
+```lua
+local stageback_img    = "assets/stages/stage/stageback.png"
+local stagefront_img   = "assets/stages/stage/stagefront.png"
+local stage_light_img  = "assets/stages/stage/stage_light.png"
+local stagecurtains_img = "assets/stages/stage/stagecurtains.png"
+ 
+function createPost()
+    -- Static background layers
+    setupStageObject("stageback",     stageback_img,     -450,  -300, 0.9,        0.9, "view", true)
+    setupStageObject("stagefront",    stagefront_img,    -550,   450, 0.9 * 1.1,  0.9, "view", false, "stageback")
+ 
+    -- Lighting and curtains
+    setupStageObject("stage_light",   stage_light_img,  -125,  -400, 0.9 * 1.1,  0.9, "view", false, "stageback")
+    setupStageObject("stage_light2",  stage_light_img, -1225,  -400, -0.9 * 1.1, -0.9, "view", false, "stageback")
+    setupStageObject("stagecurtains", stagecurtains_img, -1300, -1000, 1.3 * 0.9, 1.3, "view", false)
+end
+ 
+-- Helper: creates a buffer, program, texture, and sprite element in one call.
+-- scaleX/scaleY are multiplied against the texture's native pixel dimensions.
+-- Pass a negative scale to flip the image on that axis.
+function setupStageObject(key, img, x, y, scaleX, scaleY, cam, behind, atProgram)
+    customBufferNew(key, 1)
+    customProgramNew(key, key)
+    addTextureToProgram(key, img)
+    addProgramToDisplay(key, cam, behind, atProgram)
+    customElementNew(key, x, y,
+        getTextureCoordinateX(key) * scaleX,
+        getTextureCoordinateY(key) * scaleY)
+    addElementToBuffer(key, key)
+end
+ 
+function dispose()
+    -- Programs are removed from their displays automatically on dispose,
+    -- so explicit removeProgramFromDisplay calls are not required here.
+    -- Only needed if you want to detach a program earlier during gameplay.
+end
+```
+ 
+### Animated Element on Beat
  
 ```lua
 local mySprite = "box"
@@ -279,7 +405,27 @@ function beatHit(beat)
 end
  
 function dispose()
-    removeProgramFromDisplay(myProg, "display")
+    -- Programs are automatically removed from displays on dispose.
+    -- removeProgramFromDisplay(myProg, "display") is not required.
+end
+```
+ 
+### Inline-Styled Text
+ 
+```lua
+function createPost()
+    customTextNew("label", 0, 0, "display", "#Score:# ^{value}^", "vcr", "white")
+    setTextFormatMarkerPairs("label", {
+        { marker = "#", color = "0xffffcc00" },                                   -- gold label
+        { marker = "^", color = "0xffffffff", outlineColor = "black", outlineSize = 1.5 } -- white value with outline
+    })
+    screenCenterText("label", "X")
+    setTextPos("label", getTextPosX("label"), 40)
+end
+ 
+function dispose()
+    -- text elements are cleaned up automatically, but you can hide them early:
+    hideText("label")
 end
 ```
  
@@ -287,8 +433,10 @@ end
  
 ## Notes
  
-- Scripts are compiled and executed via **LuaJIT** using the `linc_luajit` bindings.
-- All callbacks silently no-op if the Lua function is not defined in the script.
-- Multiple `.lua` files in the chart directory are all loaded and called in sequence.
-- The `##FUNKINVIEWLUA_FUNCTION_STOP` return value halts execution for that callback across subsequent VMs.
+- Scripts are compiled and executed via **LuaJIT** using the `linc_luajit` bindings. The `#if linc_luajit_funkinview` compile flag must be set for the scripting system to be active.
+- All callbacks silently no-op if the corresponding Lua function is not defined in the script.
+- Multiple `.lua` files in the chart directory are loaded and called in sequence.
+- Returning `"##FUNKINVIEWLUA_FUNCTION_STOP"` from a callback halts execution of that callback across all subsequent VM instances for that call.
 - Stage scripts are loaded from `stages/<stageName>.lua` relative to the chart root.
+- Always call `updateElementToBuffer` followed by `updateBuffer` after modifying a sprite's properties, or changes will not appear on screen.
+- Programs are **automatically removed from their parent displays** when the scripting system is disposed. You do not need to call `removeProgramFromDisplay` in your `dispose` callback unless you want to detach a program earlier during gameplay.
