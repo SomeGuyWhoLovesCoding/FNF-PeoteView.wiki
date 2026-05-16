@@ -22,7 +22,9 @@ Funkin' View streams notes as POD (Plain Old Data) objects that are reused from 
 
 This avoids the performance cost of JSON parsing large chart sections at once, which can be slow—especially when sections contain many notes.
 
-Unlike Psych Engine's single-file-per-difficulty format, Funkin' View uses a multi-file structure (similar to Codename Engine's approach, though with different architecture).
+Unlike Psych Engine's single-file-per-difficulty format, Funkin' View uses a multi-file structure (similar to Codename's indifferent architecture), and its chart data is split up into 1/4 second ordered intervals for efficient addition and removal, as well as infinite length.
+
+This means funkin' view's chart format was crafted with precision and care, and the one final change was made.
 
 And, lastly, multi-vocal support is automatically detected and converted from the json, in which you can either manually edit in header.txt or use a specific editor within it.
 
