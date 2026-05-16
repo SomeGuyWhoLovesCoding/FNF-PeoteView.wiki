@@ -752,6 +752,34 @@ end
 ```
  
 ---
+
+### Utilizing Custom Camera Functionality
+
+```lua
+function missNote(notePos, index, duration, type, notesInOne)
+    endSong() -- end the song on miss :trollface:
+end
+
+function hitNote(notePos, index, duration, type, notesInOne)
+    if type == 1 then
+        --addZoom("view", 0.01)
+        setCameraScroll(100, -100) -- this is what sets the camera position to smoothly turn to it
+        --setCameraFollowPoint(100, 0)
+    else
+        setCameraScroll(-100, -100)
+        --setCameraFollowPoint(-100, 0)
+    end
+end
+
+function startCountdown(songName, difficulty)
+    --return Function_Stop -- uncomment this to stop the countdown. you're still able to pause though, unless you're in a cutscene, in which you have to make sure to call `startCountdown()` afterwards.
+end
+
+function createPost()
+    turnOnCustomCamera() -- toggle the ability to do whatever you want with the camera, whether if it's to move it around or have it follow a character upon render.
+end
+```
+(I wrote this actually)
  
 ## Notes
  
