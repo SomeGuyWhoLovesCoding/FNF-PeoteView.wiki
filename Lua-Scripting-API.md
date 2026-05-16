@@ -464,6 +464,16 @@ healthLossMult(lane) --> Float
 -- Returns the health loss multiplier for the given lane index.
 -- lane: Int
  
+setHealthGainMult(lane, value) --> Float
+-- Sets the health gain multiplier for the given lane index to a specific value.
+-- lane: Int
+-- value: Float
+ 
+setHealthLossMult(lane, value) --> Float
+-- Sets the health loss multiplier for the given lane index to a specific value.
+-- lane: Int
+-- value: Float
+ 
 -- Score manipulation
 addScore(value)
 -- Adds an integer value to the current score.
