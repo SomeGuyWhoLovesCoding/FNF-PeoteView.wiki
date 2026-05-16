@@ -1,4 +1,3 @@
-```md
 > [!NOTE]
 Note: This document was AI-generated via claude sonnet 4.6 and is a work in progress. Things may change in the future.
  
