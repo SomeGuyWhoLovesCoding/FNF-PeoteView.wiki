@@ -484,6 +484,11 @@ resetCombo()
 addDeath()
 -- Increments the death counter by 1.
  
+addZoom(fromDisplay, value)
+-- Adds zoom from a specific camera.
+-- `fromDisplay` can be either `view`, or `display`.
+-- value: Int64
+ 
 setCameraScroll(x, y)
 -- Sets the target camera position on the field's targetCamera point.
 -- x, y: Float
