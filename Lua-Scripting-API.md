@@ -1,3 +1,4 @@
+```md
 > [!NOTE]
 Note: This document was AI-generated via claude sonnet 4.6 and is a work in progress. Things may change in the future.
  
@@ -40,6 +41,31 @@ Scripts are loaded from the chart's directory. Optionally, a stage-specific scri
  
 ---
  
+## Important: Returning From Callbacks
+ 
+> [!WARNING]
+> Every Lua callback function **must** return `Function_Continue` at the end. Returning any other value — or accidentally falling off the end of a function without returning — can halt execution across all subsequently loaded scripts for that callback. Always include an explicit `return Function_Continue` as the last line of every callback.
+ 
+```lua
+function beatHit(beat)
+    -- do your thing
+    return Function_Continue  -- REQUIRED
+end
+```
+ 
+The three control values are:
+ 
+| Value | Effect |
+|---|---|
+| `Function_Continue` | Default. Allows execution to continue in subsequent VM instances. |
+| `Function_Stop` | Stops the callback from executing in all subsequent VMs for this call. |
+| `Function_StopLua` | Stops execution in the current VM only. |
+ 
+> [!NOTE]
+> `missNote` is the one exception where the return value has gameplay meaning: returning `Function_Continue` from `missNote` **cancels** the miss, preventing health loss, score penalty, and combo break. Return nothing or `Function_Stop` to allow the miss to proceed normally.
+ 
+---
+ 
 ## Lifecycle Callbacks
  
 These are Lua functions your script can define. They are called automatically by the engine at the appropriate point in the gameplay lifecycle.
@@ -65,6 +91,13 @@ These are Lua functions your script can define. They are called automatically by
 | `startSongPost(title, difficulty)` | Also callable as `postStartSong`. |
 | `stopSong(title, difficulty)` | `title: String`, `difficulty: String` |
 | `stopSongPost(title, difficulty)` | Also callable as `postStopSong`. |
+| `startCountdown(title, difficulty)` | — | Called once before countdown, before `createPost`. add a `return Function_Stop` to stop the countdown so you're able to create story cutscenes. |
+ 
+### Stage Events
+ 
+| Function | Arguments | Notes |
+|---|---|---|
+| `onChangeStage(stage)` | `stage: String` | Called when `setStage` is used to override the active stage. |
  
 ### Conductor
  
@@ -76,16 +109,16 @@ These are Lua functions your script can define. They are called automatically by
  
 ### Note Events
  
-| Function | Arguments |
-|---|---|
-| `hitNote(pos, index, duration, type, timing, notesInOne)` | |
-| `hitNotePost(pos, index, duration, type, timing, notesInOne)` | Also callable as `postHitNote`. |
-| `missNote(pos, index, duration, type, notesInOne)` | |
-| `missNotePost(pos, index, duration, type, notesInOne)` | Also callable as `postMissNote`. |
-| `completeSustain(pos, index, duration, type)` | |
-| `completeSustainPost(pos, index, duration, type)` | Also callable as `postCompleteSustain`. |
-| `releaseSustain(pos, index, duration, type)` | |
-| `releaseSustainPost(pos, index, duration, type)` | Also callable as `postReleaseSustain`. |
+| Function | Arguments | Notes |
+|---|---|---|
+| `hitNote(pos, index, duration, type, timing, notesInOne)` | | |
+| `hitNotePost(pos, index, duration, type, timing, notesInOne)` | | Also callable as `postHitNote`. |
+| `missNote(pos, index, duration, type, notesInOne)` | | Returning `Function_Continue` **cancels** the miss — health/score penalties are skipped. |
+| `missNotePost(pos, index, duration, type, notesInOne)` | | Also callable as `postMissNote`. |
+| `completeSustain(pos, index, duration, type)` | | |
+| `completeSustainPost(pos, index, duration, type)` | | Also callable as `postCompleteSustain`. |
+| `releaseSustain(pos, index, duration, type)` | | |
+| `releaseSustainPost(pos, index, duration, type)` | | Also callable as `postReleaseSustain`. |
  
 ### Pause / Resume
  
@@ -120,38 +153,77 @@ trace(message)
  
 These variables are set once at script load time and reflect the state of the engine at that moment.
  
+#### Control Flow
+ 
 | Variable | Type | Description |
 |---|---|---|
-| `Function_Stop` | `String` | Return this from a callback to stop execution across all subsequent VM instances for that call. Value: `"##FUNKINVIEWLUA_FUNCTION_STOP"`. |
-| `Function_Continue` | `String` | Default return value. Continues execution to the next VM. Value: `"##FUNKINVIEWLUA_FUNCTION_CONTINUE"`. |
-| `Function_StopLua` | `String` | Stops execution for the current VM only. Value: `"##FUNKINVIEWLUA_FUNCTION_STOPLUA"`. |
+| `Function_Stop` | `String` | Return this to stop the callback from executing in all subsequent VM instances. |
+| `Function_Continue` | `String` | Return this to continue execution in the next VM. Required at the end of every callback. |
+| `Function_StopLua` | `String` | Return this to stop execution in the current VM only. |
+ 
+#### Engine / Build
+ 
+| Variable | Type | Description |
+|---|---|---|
 | `buildTarget` | `String` | The current platform name (e.g. `"Windows"`, `"Linux"`, `"Mac"`). |
 | `version` | `String` | The current engine version string. |
-| `modFolder` | `String` | Path to the active mod/custom asset folder. |
-| `curBpm` | `Float` | The BPM value from the chart header. |
-| `bpm` | `Float` | The conductor's current live BPM. |
-| `scrollSpeed` | `Float` | The chart's scroll speed. |
-| `crochet` | `Float` | Duration of one beat in milliseconds. |
-| `stepCrochet` | `Float` | Duration of one step in milliseconds. |
-| `measureCrochet` | `Float` | Duration of one measure in milliseconds. |
-| `songLength` | `Float` | Total length of the song in milliseconds. |
+| `modFolder` | `String` | Path to the active mod/custom asset folder. Alias of `currentModDirectory`. |
+| `currentModDirectory` | `String` | Path to the current mod/custom asset directory. |
+ 
+#### Song / Chart
+ 
+| Variable | Type | Description |
+|---|---|---|
 | `songName` | `String` | The display song name (respects any custom name override). |
 | `loadedSongName` | `String` | The raw song name from the chart header. |
 | `chartPath` | `String` | The directory path of the loaded chart. |
+| `songLength` | `Float` | Total length of the song in milliseconds. |
+| `songPosition` | `Float` | The song position in milliseconds at the time the script was loaded. |
 | `startedCountdown` | `Bool` | Whether the countdown has started. Initially `false`. |
 | `loadedStage` | `String` | The stage name from the chart header. |
 | `curStage` | `String` | The current active stage name (respects any custom stage override). |
+| `scrollSpeed` | `Float` | The chart's scroll speed. |
+| `playbackRate` | `Float` | The current playback speed multiplier (`Mixer.speed`). |
+ 
+#### Conductor
+ 
+| Variable | Type | Description |
+|---|---|---|
+| `curBpm` | `Float` | The BPM value from the chart header. |
+| `bpm` | `Float` | The conductor's current live BPM. |
+| `crochet` | `Float` | Duration of one beat in milliseconds. |
+| `stepCrochet` | `Float` | Duration of one step in milliseconds. |
+| `measureCrochet` | `Float` | Duration of one measure in milliseconds. |
+| `curStep` | `Float` | The conductor's current step counter. |
+| `curBeat` | `Float` | The conductor's current beat counter. |
+| `curMeasure` | `Float` | The conductor's current measure counter. |
+ 
+#### Score / Gameplay State
+ 
+| Variable | Type | Description |
+|---|---|---|
+| `score` | `Int128` | The player's current score. |
+| `misses` | `Int128` | The player's current miss count. |
+| `combo` | `Int128` | The player's current combo. |
+| `deaths` | `Int` | The number of times the player has died (`deathCounter`). |
+| `totalNotesHit` | `Int64` | Accuracy numerator — total weighted notes hit (`accuracy.left`). |
+| `totalPlayed` | `Int64` | Accuracy denominator — total weighted notes played (`accuracy.right`). |
+| `inGameOver` | `Bool` | Whether the field is currently in the game over sequence (`field.isInGameOver`). |
+| `botPlay` | `Bool` | Whether bot play is enabled. |
+| `practice` | `Bool` | Whether practice mode is enabled. |
+ 
+#### Screen / Settings
+ 
+| Variable | Type | Description |
+|---|---|---|
 | `screenWidth` | `Int` | The current render width of the game window. |
 | `screenHeight` | `Int` | The current render height of the game window. |
-| `songPosition` | `Float` | The current song position in milliseconds. |
 | `downscroll` | `Bool` | Whether downscroll is enabled in preferences. |
 | `frameRate` | `Int` | The configured frame rate from graphics settings. |
 | `hideHud` | `Bool` | Whether the HUD is hidden in preferences. |
 | `smoothHealthbar` | `Bool` | Whether smooth healthbar is enabled. |
 | `scoreZoom` | `Bool` | Whether score text bopping is enabled. |
 | `cameraZoomOnBeat` | `Bool` | Whether camera zooming on beat is enabled. |
-| `currentModDirectory` | `String` | Path to the current mod/custom asset directory. |
- 
  
 ---
  
@@ -343,7 +415,7 @@ In this example, the word `Hello` renders in red and `World` renders in cyan wit
 These functions are provided by `CustomPlayFieldComponent` and expose gameplay-level controls to Lua scripts.
  
 ```lua
-getProperty(name)
+getProperty(name) --> Dynamic
 -- Returns the value of a named property on the PlayField instance via reflection.
 -- name: String
  
@@ -362,7 +434,7 @@ triggerEvent(name, values)
 -- values: Array<String>
  
 endSong()
--- Ends the current song and returns to the main menu.
+-- Ends the current song and returns to the main menu. Also known as `exitSong()`
  
 restartSong(skipTransition)
 -- Restarts the current song.
@@ -370,14 +442,50 @@ restartSong(skipTransition)
  
 setSongPosition(time)
 -- Seeks the song to the given time in milliseconds.
+-- Clamps to [0, songLength - 1000]. Has no effect if the song hasn't started,
+-- has ended, is paused, or the playfield is disposed.
 -- time: Float
  
 setStage(stage)
--- Overrides the current stage name. Triggers the onChangeStage callback internally.
+-- Overrides the current stage name and fires the onChangeStage callback.
 -- stage: String (must not be empty or nil)
  
+setPlaybackRate(speed)
+-- Sets the playback speed multiplier (Mixer.speed).
+-- speed: Float
+ 
+getAccuracyString() --> String
+-- Returns a formatted accuracy string from the Accuracy object.
+ 
+healthGainMult(lane) --> Float
+-- Returns the health gain multiplier for the given lane index.
+-- lane: Int
+ 
+healthLossMult(lane) --> Float
+-- Returns the health loss multiplier for the given lane index.
+-- lane: Int
+ 
+-- Score manipulation
+addScore(value)
+-- Adds an integer value to the current score.
+-- value: Int64
+ 
+addMisses(value)
+-- Adds an integer value to the current miss counter.
+-- value: Int64
+ 
+addCombo(value)
+-- Adds an integer value to the current combo.
+-- value: Int64
+ 
+resetCombo()
+-- Resets the combo counter to 0.
+ 
+addDeath()
+-- Increments the death counter by 1.
+ 
 setCameraScroll(x, y)
--- Sets the target camera position on the view display.
+-- Sets the target camera position on the field's targetCamera point.
 -- x, y: Float
  
 addCameraScroll(x, y)
@@ -407,8 +515,8 @@ getCameraFollowY() --> Float
 -- Returns the current view scroll Y.
  
 setCameraShake(camera, x, y)
--- Sets the shake offset on the view display.
--- camera: String
+-- Sets the shake offset on the playfield's shake point.
+-- camera: String (can be `view` or `display`)
 -- x, y:   Float
 ```
  
@@ -473,9 +581,9 @@ Named colors are matched case-insensitively, so `"white"`, `"White"`, and `"WHIT
 This example shows the typical pattern for building a stage in `createPost`. A local helper function (`setupStageObject`) is used to bundle the boilerplate of creating a buffer, program, texture, and element into a single call.
  
 ```lua
-local stageback_img    = "assets/stages/stage/stageback.png"
-local stagefront_img   = "assets/stages/stage/stagefront.png"
-local stage_light_img  = "assets/stages/stage/stage_light.png"
+local stageback_img     = "assets/stages/stage/stageback.png"
+local stagefront_img    = "assets/stages/stage/stagefront.png"
+local stage_light_img   = "assets/stages/stage/stage_light.png"
 local stagecurtains_img = "assets/stages/stage/stagecurtains.png"
  
 function createPost()
@@ -487,6 +595,8 @@ function createPost()
     setupStageObject("stage_light",   stage_light_img,  -125,  -400, 0.9 * 1.1,  0.9, "view", false, "stageback")
     setupStageObject("stage_light2",  stage_light_img, -1225,  -400, -0.9 * 1.1, -0.9, "view", false, "stageback")
     setupStageObject("stagecurtains", stagecurtains_img, -1300, -1000, 1.3 * 0.9, 1.3, "view", false)
+ 
+    return Function_Continue
 end
  
 -- Helper: creates a buffer, program, texture, and sprite element in one call.
@@ -507,6 +617,7 @@ function dispose()
     -- Programs are removed from their displays automatically on dispose,
     -- so explicit removeProgramFromDisplay calls are not required here.
     -- Only needed if you want to detach a program earlier during gameplay.
+    return Function_Continue
 end
 ```
  
@@ -528,17 +639,22 @@ function createPost()
     addElementToBuffer(mySprite, myBuf)
     updateElementToBuffer(mySprite, myBuf)
     updateBuffer(myBuf)
+ 
+    return Function_Continue
 end
  
 function beatHit(beat)
     setElementAngle(mySprite, beat * 15)
     updateElementToBuffer(mySprite, myBuf)
     updateBuffer(myBuf)
+ 
+    return Function_Continue
 end
  
 function dispose()
     -- Programs are automatically removed from displays on dispose.
     -- removeProgramFromDisplay(myProg, "display") is not required.
+    return Function_Continue
 end
 ```
  
@@ -553,11 +669,62 @@ function createPost()
     })
     screenCenterText("label", "X")
     setTextPos("label", getTextPosX("label"), 40)
+ 
+    return Function_Continue
 end
  
 function dispose()
     -- text elements are cleaned up automatically, but you can hide them early:
     hideText("label")
+    return Function_Continue
+end
+```
+ 
+### Cancelling a Miss
+ 
+Returning `Function_Continue` from `missNote` cancels the miss — no health loss, no score penalty, no combo break.
+ 
+```lua
+function missNote(pos, index, duration, type, notesInOne)
+    -- Cancel the miss entirely.
+    return Function_Continue
+end
+```
+ 
+To allow the miss to proceed normally, return nothing or omit the return:
+ 
+```lua
+function missNote(pos, index, duration, type, notesInOne)
+    trace("player missed at " .. pos)
+    -- No return — miss applies normally.
+end
+```
+ 
+### Manipulating Score and Combo
+ 
+```lua
+function hitNote(pos, index, duration, type, timing, notesInOne)
+    -- Award bonus points for early/late judgement windows
+    if timing < 0.05 then
+        addScore(100)  -- extra points for a "Sick" hit
+        addCombo(1)
+    end
+    return Function_Continue
+end
+
+function missNote(pos, index, duration, type, notesInOne)
+    -- Penalise misses more harshly
+    addMisses(1)      -- increments the miss counter (in addition to the default increment)
+    resetCombo()      -- force combo reset to 0
+    -- No return — miss applies normally with the extra penalty above.
+end
+
+function gameOver()
+    -- Track game overs
+    addDeath()
+    -- deathCounter was already incremented by the engine; this tracks extra metadata
+    trace("Player died! Total deaths: " .. deaths)
+    return Function_Continue
 end
 ```
  
@@ -568,7 +735,10 @@ end
 - Scripts are compiled and executed via **LuaJIT** using the `linc_luajit` bindings. The `#if linc_luajit_funkinview` compile flag must be set for the scripting system to be active.
 - All callbacks silently no-op if the corresponding Lua function is not defined in the script.
 - Multiple `.lua` files in the chart directory are loaded and called in sequence.
-- Returning `"##FUNKINVIEWLUA_FUNCTION_STOP"` from a callback halts execution of that callback across all subsequent VM instances for that call.
+- Returning `Function_Stop` from a callback halts execution of that callback across all subsequent VM instances for that call.
 - Stage scripts are loaded from `stages/<stageName>.lua` relative to the chart root.
 - Always call `updateElementToBuffer` followed by `updateBuffer` after modifying a sprite's properties, or changes will not appear on screen.
 - Programs are **automatically removed from their parent displays** when the scripting system is disposed. You do not need to call `removeProgramFromDisplay` in your `dispose` callback unless you want to detach a program earlier during gameplay.
+- Score, miss, and combo manipulation functions accept `Int64` values. Large values are supported.
+- `resetCombo()` is a convenience wrapper that sets the combo to `0` immediately. Use it alongside `addCombo` for fine-grained combo control.
+- `addDeath()` increments the engine's death counter. This is tracked separately from the automatic increment during a game over sequence — call it manually in `gameOver` or other callbacks to track additional death metadata.
