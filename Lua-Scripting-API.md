@@ -534,6 +534,12 @@ setCameraShake(camera, x, y)
 -- x, y:   Float
 ```
  
+turnOnCustomCamera() --> Bool
+-- Toggles the ability to control the camera however you please/
+ 
+turnOffCustomCamera() --> Float
+-- The opposite of that.
+ 
 ---
  
 ### Display Utilities
