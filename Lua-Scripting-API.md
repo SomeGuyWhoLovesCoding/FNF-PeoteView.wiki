@@ -539,6 +539,9 @@ turnOnCustomCamera() --> Bool
  
 turnOffCustomCamera() --> Float
 -- The opposite of that.
+
+setDefaultCameraPosition(lane, value)
+-- Sets the camera position for the default camera position relative to the current lane you hit your note on.
  
 ---
  
