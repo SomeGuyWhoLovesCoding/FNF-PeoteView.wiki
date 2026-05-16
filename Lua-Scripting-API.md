@@ -1,6 +1,6 @@
 > [!NOTE]
 Note: This document was AI-generated via claude sonnet 4.6 and is a work in progress. Things may change in the future.
-
+ 
 # FunkinView Lua Scripting
  
 A LuaJIT-powered scripting layer for **Funkin' View** that lets chart creators hook into gameplay events, create custom visual elements, and manipulate the playfield at runtime.
@@ -15,9 +15,21 @@ The system is composed of two main lua classes:
 |---|---|
 | `FunkinViewLua` | Top-level manager. Loads `.lua` files, routes function calls to all active VM instances. |
 | `FunkinViewLuaScript` | Wraps a single Lua VM (`llua.State`). Handles callback registration. |
-
-And also, there are 3 main components that will be included:
-
+ 
+Components are attached to each `FunkinViewLua` instance and extend the base class `LuaComponentObject`, which provides shared access to the `FunkinViewLua` instance and its associated `PlayField`:
+ 
+### `LuaComponentObject`
+ 
+| Member | Type | Description |
+|---|---|---|
+| `parent` | `FunkinViewLua` | The owning `FunkinViewLua` instance. |
+| `playField` | `PlayField` | The `PlayField` associated with `parent`. Resolved from `parent.parent` in the constructor. |
+| `new(parent)` | Constructor | Initialises `parent` and resolves `playField` from `parent.parent`. |
+| `addCallbacksList(vm)` | Method | Override in subclasses to register callbacks and variables on a `FunkinViewLuaScript` VM. No-op in base. |
+| `dispose()` | Method | Nulls out `parent` and `playField`. Always call `super.dispose()` in subclasses. |
+ 
+The three main components registered on each `FunkinViewLua` instance all extend `LuaComponentObject`:
+ 
 | Class | Responsibility |
 |---|---|
 | `CustomLuaSpriteComponent` | Exposes sprite/text/program/buffer APIs to Lua scripts. |
@@ -103,6 +115,43 @@ All functions below are available from any loaded Lua script.
 trace(message)
 -- Prints a message to the console.
 ```
+ 
+### Global Variables
+ 
+These variables are set once at script load time and reflect the state of the engine at that moment.
+ 
+| Variable | Type | Description |
+|---|---|---|
+| `Function_Stop` | `String` | Return this from a callback to stop execution across all subsequent VM instances for that call. Value: `"##FUNKINVIEWLUA_FUNCTION_STOP"`. |
+| `Function_Continue` | `String` | Default return value. Continues execution to the next VM. Value: `"##FUNKINVIEWLUA_FUNCTION_CONTINUE"`. |
+| `Function_StopLua` | `String` | Stops execution for the current VM only. Value: `"##FUNKINVIEWLUA_FUNCTION_STOPLUA"`. |
+| `buildTarget` | `String` | The current platform name (e.g. `"Windows"`, `"Linux"`, `"Mac"`). |
+| `version` | `String` | The current engine version string. |
+| `modFolder` | `String` | Path to the active mod/custom asset folder. |
+| `curBpm` | `Float` | The BPM value from the chart header. |
+| `bpm` | `Float` | The conductor's current live BPM. |
+| `scrollSpeed` | `Float` | The chart's scroll speed. |
+| `crochet` | `Float` | Duration of one beat in milliseconds. |
+| `stepCrochet` | `Float` | Duration of one step in milliseconds. |
+| `measureCrochet` | `Float` | Duration of one measure in milliseconds. |
+| `songLength` | `Float` | Total length of the song in milliseconds. |
+| `songName` | `String` | The display song name (respects any custom name override). |
+| `loadedSongName` | `String` | The raw song name from the chart header. |
+| `chartPath` | `String` | The directory path of the loaded chart. |
+| `startedCountdown` | `Bool` | Whether the countdown has started. Initially `false`. |
+| `loadedStage` | `String` | The stage name from the chart header. |
+| `curStage` | `String` | The current active stage name (respects any custom stage override). |
+| `screenWidth` | `Int` | The current render width of the game window. |
+| `screenHeight` | `Int` | The current render height of the game window. |
+| `songPosition` | `Float` | The current song position in milliseconds. |
+| `downscroll` | `Bool` | Whether downscroll is enabled in preferences. |
+| `frameRate` | `Int` | The configured frame rate from graphics settings. |
+| `hideHud` | `Bool` | Whether the HUD is hidden in preferences. |
+| `smoothHealthbar` | `Bool` | Whether smooth healthbar is enabled. |
+| `scoreZoom` | `Bool` | Whether score text bopping is enabled. |
+| `cameraZoomOnBeat` | `Bool` | Whether camera zooming on beat is enabled. |
+| `currentModDirectory` | `String` | Path to the current mod/custom asset directory. |
+ 
  
 ---
  
@@ -289,6 +338,82 @@ In this example, the word `Hello` renders in red and `World` renders in cyan wit
  
 ---
  
+### PlayField Functions
+ 
+These functions are provided by `CustomPlayFieldComponent` and expose gameplay-level controls to Lua scripts.
+ 
+```lua
+getProperty(name)
+-- Returns the value of a named property on the PlayField instance via reflection.
+-- name: String
+ 
+setProperty(name, value)
+-- Sets a named property on the PlayField instance via reflection.
+-- name:  String
+-- value: Dynamic
+ 
+loadSong(songDir)
+-- Exits the current state and loads a new song by directory path.
+-- songDir: String
+ 
+triggerEvent(name, values)
+-- Triggers a named chart event. (WIP — currently a no-op stub.)
+-- name:   String
+-- values: Array<String>
+ 
+endSong()
+-- Ends the current song and returns to the main menu.
+ 
+restartSong(skipTransition)
+-- Restarts the current song.
+-- skipTransition: Bool (default: false)
+ 
+setSongPosition(time)
+-- Seeks the song to the given time in milliseconds.
+-- time: Float
+ 
+setStage(stage)
+-- Overrides the current stage name. Triggers the onChangeStage callback internally.
+-- stage: String (must not be empty or nil)
+ 
+setCameraScroll(x, y)
+-- Sets the target camera position on the view display.
+-- x, y: Float
+ 
+addCameraScroll(x, y)
+-- Adds an offset to the target camera position.
+-- x: Float (default: 0)
+-- y: Float (default: 0)
+ 
+getCameraScrollX() --> Float
+-- Returns the current target camera X position.
+ 
+getCameraScrollY() --> Float
+-- Returns the current target camera Y position.
+ 
+setCameraFollowPoint(x, y)
+-- Sets the view display's scroll position directly.
+-- x, y: Float
+ 
+addCameraFollowPoint(x, y)
+-- Adds an offset to the view display's scroll position.
+-- x: Float (default: 0)
+-- y: Float (default: 0)
+ 
+getCameraFollowX() --> Float
+-- Returns the current view scroll X.
+ 
+getCameraFollowY() --> Float
+-- Returns the current view scroll Y.
+ 
+setCameraShake(camera, x, y)
+-- Sets the shake offset on the view display.
+-- camera: String
+-- x, y:   Float
+```
+ 
+---
+ 
 ### Display Utilities
  
 ```lua
@@ -299,12 +424,12 @@ setDisplayAngle(fromDisplay, rotation)
 ---
  
 ### Named Color Reference
-
+ 
 Named colors are matched case-insensitively, so `"white"`, `"White"`, and `"WHITE"` all resolve to the same value.
-
+ 
 > [!NOTE]
 > Hex values are shown in both the engine's Lua-facing format (`0xAARRGGBB`) and as HTML `rgba()` for reference. The internal `Color.hx` constants use `0xRRGGBBAA` byte order, which is the reverse.
-
+ 
 | Name | `0xAARRGGBB` | `rgba()` | Preview |
 |---|---|---|---|
 | `Black` | `0xFF000000` | `rgba(0, 0, 0, 1.0)` | ![](https://placehold.co/40x20/000000/000000) |
