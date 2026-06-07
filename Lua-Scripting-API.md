@@ -1,5 +1,5 @@
 > [!NOTE]
-Note: This document was AI-generated via claude sonnet 4.6 and is a work in progress. Things may change in the future.
+Note: This document was generated via claude sonnet 4.6 (and later deepseek or qwen) and is a work in progress. Things may change in the future.
  
 # FunkinView Lua Scripting
  
@@ -33,8 +33,8 @@ The three main components registered on each `FunkinViewLua` instance all extend
 | Class | Responsibility |
 |---|---|
 | `CustomLuaSpriteComponent` | Exposes sprite/text/program/buffer APIs to Lua scripts. |
-| `CustomLuaActorsComponent` | Exposes animated sprite (`Actor`) APIs to Lua scripts. |
 | `CustomPlayFieldComponent` | Exposes `PlayField` component APIs to Lua scripts. |
+| `CustomAnimationComponent` | Exposes animated sprite (`Actor`) APIs to Lua scripts. |
  
 Scripts are loaded from the chart's directory. Optionally, a stage-specific script can be placed at `stages/<stageName>.lua` relative to the chart root and will be loaded automatically.
  
@@ -322,6 +322,117 @@ screenCenterElement(elemName, fromDisplay, axis)
 -- axis: "X", "Y", or "XY"
 ```
  
+---
+
+### Actors (Animated Sprites)
+ 
+Actors are animated sprites managed by the `CustomAnimationComponent`. The API has been updated to be **object-oriented**: instead of passing a string name to functions, you now pass the `Actor` object directly. This improves performance by avoiding string lookups.
+
+#### Retrieving Actors
+
+For vanilla characters that are always present in the playfield, you can retrieve their `Actor` objects directly:
+
+```lua
+getPlayer() --> Actor
+-- Returns the player (Boyfriend) Actor object.
+
+getBF() --> Actor
+-- Alias for getPlayer().
+
+getSpectator() --> Actor
+-- Returns the spectator (Girlfriend) Actor object.
+
+getGF() --> Actor
+-- Alias for getSpectator().
+
+getOpponent() --> Actor
+-- Returns the opponent (Dad) Actor object.
+```
+
+#### Creating Custom Actors
+
+```lua
+customActorNew(actorName, toDisplay, actorType, actorChar, x, y, fps)
+-- Creates a new custom actor and stores it internally by name.
+-- actorName:  String (must not be empty or nil)
+-- toDisplay:  String (e.g., "view", "display")
+-- actorType:  String
+-- actorChar:  String
+-- x, y:       Int
+-- fps:        Int
+-- NOTE: Currently returns Function_Continue. See the "Notes" section at the bottom regarding retrieving custom actor objects.
+
+addCustomActor(actor)
+-- Adds the created actor to its display/buffer so it can be rendered.
+-- actor: Actor object
+```
+
+#### Animation Control
+
+```lua
+playCustomActorAnimation(actor, anim, loop)
+-- Plays a specific animation.
+-- actor: Actor object
+-- anim:  String
+-- loop:  Bool (default: false)
+ 
+stopCustomActorAnimation(actor)
+-- Stops the currently playing animation.
+ 
+setCustomActorFinishAnim(actor, anim)
+-- Sets the animation to automatically play once the current animation finishes.
+-- actor: Actor object
+-- anim:  String
+```
+
+#### Mania / Pose Helpers
+
+```lua
+playSingIdCustomActorAnimation(actor, index, loop)
+-- Plays an animation mapped to a specific sing index (useful for >4 mania).
+-- actor: Actor object
+-- index: Int
+-- loop:  Bool
+ 
+playMissIdCustomActorAnimation(actor, index, loop)
+-- Plays an animation mapped to a specific miss index.
+ 
+preComputeCustomActorSingPoses(actor, anims)
+-- Precomputes sing poses for a list of animations to optimize runtime performance.
+-- anims: Array<String>
+ 
+preComputeCustomActorMissPoses(actor, anims)
+-- Precomputes miss poses for a list of animations.
+```
+
+#### Properties
+
+```lua
+setCustomActorPos(actor, x, y)
+getCustomActorPosX(actor) --> Float
+getCustomActorPosY(actor) --> Float
+ 
+setCustomActorAngle(actor, r)
+getCustomActorPosAngle(actor) --> Float  -- Note: named getCustomActorPosAngle in the API
+ 
+setCustomActorFPS(actor, fps)
+getCustomActorFPS(actor) --> Float
+ 
+getCustomActorTag(actor) --> String
+getCustomActorDisplay(actor) --> Dynamic
+ 
+setCustomActorShake(actor, shake)
+-- Enables or disables the shaking effect.
+-- shake: Bool
+ 
+setCustomActorStartToEndShakeFrames(actor, start, end)
+-- Sets the frame range for the shake effect.
+-- start, end: Int
+ 
+getCustomActorFrameRange(actor) --> Int
+-- Returns the total number of frames in the current animation range.
+```
+
 ---
  
 ### Text Elements
@@ -753,6 +864,42 @@ end
  
 ---
 
+### Animated Character Setup (Object-Oriented)
+
+This example demonstrates how to retrieve the vanilla Boyfriend actor, precompute its sing poses, and trigger animations when notes are hit using the new object-oriented API.
+
+```lua
+-- Store the actor object at the file scope so we don't have to look it up every frame
+local bf = nil
+
+function createPost()
+    -- Get the vanilla Boyfriend actor
+    bf = getBF()
+    
+    -- Precompute sing poses for the standard 4-direction animations
+    preComputeCustomActorSingPoses(bf, {"singLEFT", "singDOWN", "singUP", "singRIGHT"})
+    
+    -- Play the idle animation, looping
+    playCustomActorAnimation(bf, "idle", true)
+
+    return Function_Continue
+end
+
+function hitNote(pos, index, duration, type, timing, notesInOne)
+    -- Play the corresponding sing animation based on the note index (0-3)
+    playSingIdCustomActorAnimation(bf, index, false)
+    
+    -- Set the idle animation to return to once the sing animation finishes
+    setCustomActorFinishAnim(bf, "idle")
+
+    return Function_Continue
+end
+
+function dispose()
+    return Function_Continue
+end
+```
+
 ### Utilizing Custom Camera Functionality
 
 ```lua
@@ -793,3 +940,5 @@ end
 - Score, miss, and combo manipulation functions accept `Int64` values. Large values are supported.
 - `resetCombo()` is a convenience wrapper that sets the combo to `0` immediately. Use it alongside `addCombo` for fine-grained combo control.
 - `addDeath()` increments the engine's death counter. This is tracked separately from the automatic increment during a game over sequence — call it manually in `gameOver` or other callbacks to track additional death metadata.
+- The Actor API has transitioned to an object-oriented approach. Functions now accept the `Actor` object directly instead of a string name to avoid performance overhead from string lookups.
+- **Custom Actor Retrieval:** Currently, `customActorNew` returns `Function_Continue` rather than the newly created `Actor` object. If you want charters to be able to manipulate custom actors using the new OO API, consider either changing `customActorNew` to return the `Actor` object, or adding a `getCustomActor(actorName)` function to retrieve it from the `customActors` map.
