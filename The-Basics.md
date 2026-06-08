@@ -63,7 +63,7 @@ And once that finishes,`lime rebuild windows`, and if it says a library is missi
 
 ## Installing the main haxe libraries for this project
 
-Peote-view (fork) - `haxelib git peote-view_funkinview https://github.com/SomeGuyWhoLovesCoding/peote-view.git`
+Peote-view - `haxelib install peote-view 1.0.8`
 
 HXCPP (fork) - `haxelib git hxcpp https://github.com/SomeGuyWhoLovesCoding/hxcpp-sgwlfnf.git`
 
