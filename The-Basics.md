@@ -33,9 +33,7 @@ Optimizations that were ingrained into this "wholesome" fnf rewrite (listed in a
 
 And that was all Funkin' View has to offer!
 
-...and the fact that peote-view is literally an opengl wrapper that has most of its rendering optimization tricks built-in for you.
-
-PS. Windows Developers are geniuses like what logic made them think "oh, we should do this "memory-mapping" idea for performance-critical applications".
+...and the fact that peote-view is literally an opengl wrapper that has most of its rendering optimization tricks built-in for you. You can think of peote-view as *a magic black box*, but in reality it's just an opengl wrapper with optimizations built into it, all using macros.
 
 ## Preinstalled packages
 
