@@ -115,6 +115,8 @@ Then, you just `lime test hl` and everything runs good!
 
 ...but except if you want to switch your hl version you have to recompile all the xml's...isn't that required...? Yes. It is required.
 
+You shouldn't have to do this nor would you read this, because you see the credits, right? This hashlink stuff is managed by our team.
+
 ## Credits
 
 - SomeGuyWhoLikesCoding
@@ -131,7 +133,7 @@ Then, you just `lime test hl` and everything runs good!
 
 (AKA jobf)
 
-: Tester (Helped me learn how peote-view works, wrote the sprite clipping sample for peote-view, and more.)
+: Tester & Debugger (mainly on linux) (Helped me learn how peote-view works, wrote the sprite clipping sample for peote-view, and more.)
 
 - Semmi
 
@@ -161,7 +163,7 @@ Then, you just `lime test hl` and everything runs good!
 
 Q1. Funkin' View's codebase is very hard to understand.
 
-A1. I mean, what did you expect? It's written in a very low level programming language and I recommend that you learn it before digging around the repository.
+A1. I mean, what did you expect? It's written in a very low level haxelib and I recommend that you learn it before digging around the repository. This is why there's even softmodding via lua, which you can read at the page "Lua Scripting API".
 
 Q2. Why do you use static variables for the program and buffer? Isn't that like, unclean?
 
