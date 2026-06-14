@@ -204,16 +204,44 @@ These variables are set once at script load time and reflect the state of the en
  
 | Variable | Type | Description |
 |---|---|---|
-| `score` | `Int128` | The player's current score (`playField.score`). |
-| `misses` | `Int128` | The player's current miss count (`playField.misses`). |
-| `combo` | `Int128` | The player's current combo (`playField.combo`). |
+| `score` | `number` | The player's current score. **Converted from Haxe Int64 to Lua number.** |
+| `misses` | `number` | The player's current miss count. **Converted from Haxe Int64 to Lua number.** |
+| `combo` | `number` | The player's current combo. **Converted from Haxe Int64 to Lua number.** |
 | `deaths` | `Int` | The number of times the player has died (`playField.deathCounter`). |
-| `totalNotesHit` | `Int64` | Accuracy numerator — total weighted notes hit (`playField.accuracy.left`). |
-| `totalPlayed` | `Int64` | Accuracy denominator — total weighted notes played (`playField.accuracy.right`). |
+| `totalNotesHit` | `number` | Accuracy numerator — total weighted notes hit (`playField.accuracy.left`). |
+| `totalPlayed` | `number` | Accuracy denominator — total weighted notes played (`playField.accuracy.right`). |
 | `inGameOver` | `Bool` | Whether the field is currently in the game over sequence (`playField.field?.isInGameOver`). |
 | `botPlay` | `Bool` | Whether bot play is enabled (`playField.botplay`). |
 | `practice` | `Bool` | Whether practice mode is enabled (`playField.practiceMode`). |
 | `health` | `Float` | The player's current health (`playField.health`). |
+
+> [!IMPORTANT]
+> **Int64 Number Handling**
+> 
+> The engine uses Haxe `Int64` internally for score, misses, and combo to support large numbers without overflow. However, Lua uses double-precision floating point numbers with a maximum safe integer of 2^53 (≈9 quadrillion).
+> 
+> **Automatic Conversion:**
+> - **Haxe → Lua:** Int64 values are automatically converted to Lua numbers using `Tools.int64ToFloat()`
+> - **Lua → Haxe:** Lua numbers are converted back to Int64 using `Int64.fromFloat()`
+> 
+> **Precision Warning:** Values beyond 2^53 will lose precision when passed to Lua. For normal gameplay, this limit is practically unreachable (it would take billions of years of max score per frame to exceed).
+> 
+> **Lua Script Usage:**
+> ```lua
+> function update()
+>     -- Works normally - Lua treats them as numbers
+>     setTextString(getScoreText(), "Score: " .. score)
+>     setTextString(getWatermarkText(), "Misses: " .. misses)
+> end
+> 
+> function hitNote()
+>     -- Adding values works seamlessly
+>     addScore(100)  -- Lua number 100 → Int 100
+>     addMisses(1)   -- Lua number 1 → Int 1
+> end
+> ```
+> 
+> **Troubleshooting:** If you see errors like `attempt to concatenate global 'score' (a nil value)` or `attempt to concatenate global 'misses' (a table value)`, ensure `updateVariablesList` is being called each frame to refresh these values in the Lua context.
  
 #### Screen / Settings
  
@@ -641,15 +669,15 @@ setHealth(health)
 -- Score Manipulation
 addScore(value)
 -- Adds an integer value to the current score.
--- value: Int64
+-- value: number (automatically converted to Int)
  
 addMisses(value)
 -- Adds an integer value to the current miss counter.
--- value: Int64
+-- value: number (automatically converted to Int)
  
 addCombo(value)
 -- Adds an integer value to the current combo.
--- value: Int64
+-- value: number (automatically converted to Int)
  
 resetCombo()
 -- Resets the combo counter to 0.
@@ -931,7 +959,7 @@ end
 - Stage scripts are loaded from `stages/<stageName>.lua` relative to the chart root.
 - Always call `updateElementToBuffer` followed by `updateBuffer` after modifying a sprite's properties, or changes will not appear on screen.
 - Programs are **automatically removed from their parent displays** when the scripting system is disposed. You do not need to call `removeProgramFromDisplay` in your `dispose` callback unless you want to detach a program earlier during gameplay.
-- Score, miss, and combo manipulation functions accept `Int64` values. Large values are supported.
+- Score, miss, and combo manipulation functions accept `Int` values.
 - `resetCombo()` is a convenience wrapper that sets the combo to `0` immediately.
 - `addDeath()` increments the engine's death counter. This is tracked separately from the automatic increment during a game over sequence.
 - The Actor API uses **String Keys** to reference actors. Vanilla actors (Boyfriend, Girlfriend, Dad) are automatically registered with internal keys (`FV_BF_099`, `FV_GF_099`, `FV_OP_099`).
