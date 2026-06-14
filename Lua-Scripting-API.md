@@ -482,6 +482,31 @@ screenCenterText(textElem, axis)
 -- Visibility
 hideText(textElem)
 showText(textElem)
+ 
+-- Text Layout & Formatting
+setTextMultiline(textElem, value)
+-- Enables or disables multiline text rendering.
+-- textElem: String
+-- value:    Bool
+ 
+getTextMultiline(textElem) --> Bool
+-- Returns whether multiline is enabled.
+ 
+setTextAlignment(textElem, value)
+-- Sets the text alignment.
+-- textElem: String
+-- value:    String — "LEFT", "CENTER", or "RIGHT" (case-insensitive)
+ 
+getTextAlignment(textElem) --> String
+-- Returns the current alignment as "LEFT", "CENTER", or "RIGHT".
+ 
+setTextSpacerPercent(textElem, value)
+-- Sets the spacing between lines as a percentage of text size.
+-- textElem: String
+-- value:    Float (e.g., 1.0 = 100% of text height)
+ 
+getTextSpacerPercent(textElem) --> Float
+-- Returns the current line spacing percentage.
 ```
  
 #### Inline Text Formatting — `setTextFormatMarkerPairs`
@@ -795,6 +820,31 @@ function dispose()
 end
 ```
  
+### Styled Multiline Text
+ 
+```lua
+function createPost()
+    customTextNew("info", 20, 20, "display", 
+        "#Title#\n^Subtitle^\n\nDescription line 1\nDescription line 2", 
+        "vcr", "white", 1, "black")
+    
+    -- Configure text layout
+    setTextMultiline("info", true)
+    setTextAlignment("info", "CENTER")
+    setTextSpacerPercent("info", 1.5)  -- 150% line spacing
+    
+    -- Apply marker formatting
+    setTextFormatMarkerPairs("info", {
+        { marker = "#", color = "gold", outlineColor = "black", outlineSize = 2.0 },
+        { marker = "^", color = "cyan", outlineSize = 1.0 }
+    })
+    
+    screenCenterText("info", "XY")
+    
+    return Function_Continue
+end
+```
+ 
 ### Inline-Styled Text
  
 ```lua
@@ -945,3 +995,4 @@ end
 - `addDeath()` increments the engine's death counter. This is tracked separately from the automatic increment during a game over sequence — call it manually in `gameOver` or other callbacks to track additional death metadata.
 - The Actor API uses **String Keys** to reference actors. This avoids the complexity of passing Haxe objects through the `linc_luajit` boundary and utilizes a highly optimized `FakeStringMap` under the hood for excellent performance.
 - When using `customActorNew`, the first argument is your custom string key. You must use this exact same key for all subsequent actor manipulation functions.
+- Text elements support multiline rendering with configurable alignment and line spacing. Use `setTextMultiline`, `setTextAlignment`, and `setTextSpacerPercent` to control text layout.
