@@ -1,5 +1,5 @@
 > [!NOTE]
-This document was generated via claude sonnet 4.6 (and later deepseek or qwen) and is a work in progress. Things may change in the future.
+This document was generated via claude sonnet 4.6 (and later deepseek, qwen, and then GLM 5 turbo) and is a work in progress. Things may change in the future.
  
 # FunkinView Lua Scripting
  
@@ -15,7 +15,7 @@ The system is composed of two main lua classes:
  
 | Class | Responsibility |
 |---|---|
-| `FunkinViewLua` | Top-level manager. Loads `.lua` files, routes function calls to all active VM instances. |
+| `FunkinViewLua` | Top-level manager. Loads `.lua` files, routes function calls to all active VM instances. Also manages a dedicated isolated VM for custom note movement formulas. |
 | `FunkinViewLuaScript` | Wraps a single Lua VM (`llua.State`). Handles callback registration. |
  
 Components are attached to each `FunkinViewLua` instance and extend the base class `LuaComponentObject`, which provides shared access to the `FunkinViewLua` instance and its associated `PlayField`:
@@ -36,7 +36,7 @@ The three main components registered on each `FunkinViewLua` instance all extend
 | Class | Responsibility |
 |---|---|
 | `CustomLuaSpriteComponent` | Exposes sprite/text/program/buffer APIs to Lua scripts. |
-| `CustomPlayFieldComponent` | Exposes `PlayField` component APIs to Lua scripts. |
+| `CustomPlayFieldComponent` | Exposes `PlayField` component APIs to Lua scripts, including the custom note movement formula system. |
 | `CustomAnimationComponent` | Exposes animated sprite (`Actor`) APIs to Lua scripts. |
  
 Scripts are loaded from the chart's directory. Optionally, a stage-specific script can be placed at `stages/<stageName>.lua` relative to the chart root and will be loaded automatically.
@@ -77,7 +77,7 @@ These are Lua functions your script can define. They are called automatically by
 | Function | Arguments | Notes |
 |---|---|---|
 | `create()` | — | Called once on script load, before `createPost`. |
-| `createPost()` | — | Called after the playfield finishes initializing. **Recommended entry point for stage setup.** |
+| `createPost()` | — | Called after the playfield finishes initializing. **Recommended entry point for stage setup and note formula registration.** |
 | `update(deltaTime)` | `deltaTime: Float` | Called every frame before gameplay logic updates. |
 | `updatePost(deltaTime)` | `deltaTime: Float` | Called every frame after gameplay logic updates. Also callable as `postUpdate`. |
 | `render()` | — | Called every render frame. |
@@ -140,6 +140,160 @@ These are Lua functions your script can define. They are called automatically by
  
 ---
  
+## Custom Note Movement Formulas
+
+Funkin' View includes a dedicated, high-performance system for dynamically calculating note positions via Lua. Unlike standard lifecycle callbacks which run in the main script VMs, the note formula executes in its own **isolated Lua VM** that is optimized for per-frame, per-note calls.
+
+### How It Works
+
+1. Call `setCustomNoteMoveFormula(luaString)` from a standard Lua script (typically in `createPost`).
+2. The engine compiles the string once and caches the resulting chunk in the isolated VM.
+3. Every frame, for each active note, the engine calls the global `noteFormula` function inside the isolated VM.
+4. The returned values are applied directly to the note sprite and its associated sustain sprite.
+5. Call `resetCustomNoteMoveFormula()` to clear the formula and revert to default engine movement.
+
+### The `noteFormula` Function
+
+Your script string **must** define a global function named `noteFormula` with the following signature:
+
+```lua
+function noteFormula(diff, scrollSpeed, receptorX, receptorY, index, type)
+    -- calculations
+    return x, y, scale, sustainRot
+end
+```
+
+#### Arguments
+
+| Argument | Type | Description |
+|---|---|---|
+| `diff` | Float | Time difference in milliseconds until the note must be hit. Decreases as the note approaches the receptor. |
+| `scrollSpeed` | Float | The chart's scroll speed value. |
+| `receptorX` | Float | X position of the receptor for this note's lane. |
+| `receptorY` | Float | Y position of the receptor for this note's lane. |
+| `index` | Float | The lane index (0-based). |
+| `type` | Float | The note type ID. |
+
+#### Return Values
+
+The function must return exactly **4 values**. All returns must be numbers — returning `nil` for any value cancels the entire result for that note (see [Cancelling the Formula](#cancelling-the-formula) below).
+
+| Return | Type | Default | Description |
+|---|---|---|---|
+| `x` | Float | `0` | Note sprite X position. |
+| `y` | Float | `0` | Note sprite Y position. |
+| `scale` | Float | `1` | Note sprite scale multiplier. |
+| `sustainRot` | Float | `0` | Sustain sprite rotation in degrees. |
+
+### Cancelling the Formula
+
+If `noteFormula` returns `nil` for **any** of the four return values, the entire result is discarded for that note on that frame, and the engine falls back to its default movement logic. This lets you conditionally opt out per-note:
+
+```lua
+function noteFormula(diff, scrollSpeed, receptorX, receptorY, index, type)
+    -- Only apply custom movement to notes within 2 seconds of the receptor
+    if diff > 2000 then
+        return nil  -- too far away, let the engine handle it
+    end
+
+    local x = receptorX + (index * 55)
+    local y = receptorY - (diff * scrollSpeed * 0.45)
+    return x, y, 1.0, 0
+end
+```
+
+### Isolated VM Environment
+
+The note formula runs in a **separate Lua state** from your main chart scripts. This is an intentional design choice for performance and safety. Key implications:
+
+- **No access** to FunkinView callbacks (`trace`, `setCameraScroll`, `getProperty`, etc.)
+- **No access** to global variables from other scripts (`scrollSpeed`, `curBeat`, `health`, etc.) — you must rely entirely on the 6 arguments passed to `noteFormula`
+- **Full access** to standard Lua libraries (`math`, `string`, `table`, `io`, etc.)
+- Use `math.sin(x)`, `math.cos(x)`, etc. — bare `sin(x)` is **not available** (standard Lua places these in the `math` table, not as globals)
+
+### Performance Notes
+
+> [!IMPORTANT]
+> The `noteFormula` function is called **every frame, for every active note on screen**. In a 9-key chart with 50 visible notes at 60 FPS, that is 3,000 calls per second.
+
+- The script string is compiled **once** when `setCustomNoteMoveFormula` is called. Subsequent frames reuse the cached function — there is no per-frame parsing overhead.
+- Arguments are pushed as raw floats and return values are read as raw floats via direct `Lua.pushnumber` / `Lua.tonumber` calls. There is no `Dynamic` boxing or `Convert.fromLua` overhead.
+- **Avoid allocating tables, strings, or closures inside `noteFormula`.** Allocating objects in a hot loop creates GC pressure that can cause frame stutters. Precompute any lookup tables outside the function body.
+
+### Minimal Example
+
+```lua
+function createPost()
+    setCustomNoteMoveFormula([[
+function noteFormula(diff, scrollSpeed, receptorX, receptorY, index, type)
+    local x = receptorX + (index * 55)
+    local y = receptorY - (diff * scrollSpeed * 0.45)
+    return x, y, 1.0, 0
+end
+    ]])
+    return Function_Continue
+end
+```
+
+### Wave Effect Example
+
+```lua
+function createPost()
+    setCustomNoteMoveFormula([[
+function noteFormula(diff, scrollSpeed, receptorX, receptorY, index, type)
+    local spacing = 55
+    local x = receptorX + (index * spacing)
+    local y = receptorY - (diff * scrollSpeed * 0.45)
+
+    -- Add a subtle sine wave offset based on time and lane
+    local wave = math.sin(diff * 0.005 + index * 0.8) * 8
+    x = x + wave
+
+    -- Scale notes slightly as they approach the receptor
+    local proximity = math.max(0, 1.0 - diff * 0.0002)
+    local scale = 0.8 + (proximity * 0.2)
+
+    return x, y, scale, 0
+end
+    ]])
+    return Function_Continue
+end
+```
+
+### Spiral Example
+
+```lua
+function createPost()
+    setCustomNoteMoveFormula([[
+-- Precompute center position (adjust these to your stage layout)
+local centerX = 640
+local centerY = 360
+
+function noteFormula(diff, scrollSpeed, receptorX, receptorY, index, type)
+    -- Normalize diff into a 0-1 range based on a 2-second window
+    local t = math.max(0, math.min(1, diff / 2000))
+
+    -- Angle spreads lanes out, and rotates over time
+    local angle = (index * 0.7) + (t * math.pi * 4)
+
+    -- Radius shrinks as the note approaches hit time
+    local radius = 50 + (t * 250)
+
+    local x = centerX + math.cos(angle) * radius
+    local y = centerY + math.sin(angle) * radius
+
+    -- Scale down as notes spiral inward
+    local scale = 0.5 + (t * 0.5)
+
+    return x, y, scale, angle * (180 / math.pi)
+end
+    ]])
+    return Function_Continue
+end
+```
+
+---
+
 ## Lua API Reference
  
 All functions below are available from any loaded Lua script.
@@ -639,6 +793,18 @@ setPlaybackRate(speed)
 -- Sets the playback speed multiplier (Mixer.speed).
 -- speed: Float
  
+-- Custom Note Movement
+setCustomNoteMoveFormula(script)
+-- Sets a custom Lua script string to calculate note positions each frame.
+-- The string must define a global `noteFormula(diff, scrollSpeed, receptorX, receptorY, index, type)`
+-- function that returns 4 values: x, y, scale, sustainRot.
+-- The script is compiled once and executed in an isolated VM.
+-- script: String (must not be nil; use resetCustomNoteMoveFormula to clear)
+
+resetCustomNoteMoveFormula()
+-- Clears the custom note movement formula and closes its isolated VM,
+-- reverting to default engine note movement.
+
 -- Accuracy
 getAccuracyString() --> String
 -- Returns a formatted accuracy string from the Accuracy object.
@@ -875,6 +1041,78 @@ function beatHit(beat)
     return Function_Continue
 end
 ```
+
+### Custom Note Movement — Wave Effect
+
+```lua
+function createPost()
+    setCustomNoteMoveFormula([[
+function noteFormula(diff, scrollSpeed, receptorX, receptorY, index, type)
+    local spacing = 55
+    local x = receptorX + (index * spacing)
+    local y = receptorY - (diff * scrollSpeed * 0.45)
+
+    -- Sine wave offset per lane
+    local wave = math.sin(diff * 0.005 + index * 0.8) * 8
+    x = x + wave
+
+    -- Scale notes as they approach
+    local proximity = math.max(0, 1.0 - diff * 0.0002)
+    local scale = 0.8 + (proximity * 0.2)
+
+    return x, y, scale, 0
+end
+    ]])
+    return Function_Continue
+end
+```
+
+### Custom Note Movement — Spiral
+
+```lua
+function createPost()
+    setCustomNoteMoveFormula([[
+local centerX = 640
+local centerY = 360
+
+function noteFormula(diff, scrollSpeed, receptorX, receptorY, index, type)
+    local t = math.max(0, math.min(1, diff / 2000))
+    local angle = (index * 0.7) + (t * math.pi * 4)
+    local radius = 50 + (t * 250)
+
+    local x = centerX + math.cos(angle) * radius
+    local y = centerY + math.sin(angle) * radius
+    local scale = 0.5 + (t * 0.5)
+
+    return x, y, scale, angle * (180 / math.pi)
+end
+    ]])
+    return Function_Continue
+end
+```
+
+### Custom Note Movement — Conditional with Nil Cancellation
+
+```lua
+function createPost()
+    setCustomNoteMoveFormula([[
+function noteFormula(diff, scrollSpeed, receptorX, receptorY, index, type)
+    -- Only override movement for note type 1 (e.g. special notes)
+    if type ~= 1 then
+        return nil  -- fall back to default engine movement
+    end
+
+    local x = receptorX + (index * 55)
+    local y = receptorY - (diff * scrollSpeed * 0.45)
+
+    -- Special notes pulse in scale
+    local pulse = 1.0 + math.sin(diff * 0.01) * 0.2
+    return x, y, pulse, 0
+end
+    ]])
+    return Function_Continue
+end
+```
  
 ### Custom Health Bar Colors
  
@@ -967,3 +1205,6 @@ end
 - Use `customTextHide` and `customTextShow` (or `hideText`/`showText`) to toggle text element visibility efficiently.
 - Health bar color functions expect arrays of 3-6 hex color strings for smooth gradient interpolation.
 - Custom camera control must be enabled with `turnOnCustomCamera()` before camera manipulation functions will have effect.
+- The note movement formula VM is **isolated** from the main script VMs. It has no access to FunkinView callbacks or global variables — only the 6 arguments passed to `noteFormula` and standard Lua libraries (`math`, `string`, `table`, etc.). Use `math.sin(x)`, not bare `sin(x)`.
+- The note movement formula string is compiled **once** on `setCustomNoteMoveFormula`. Changing the source string recompiles automatically; identical strings are skipped.
+- Returning `nil` from any slot of `noteFormula`'s 4 return values discards the entire result for that note and falls back to default engine movement for that frame.
