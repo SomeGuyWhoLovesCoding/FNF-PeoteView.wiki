@@ -159,7 +159,7 @@ Your script string **must** define a global function named `noteFormula` with th
 ```lua
 function noteFormula(diff, scrollSpeed, receptorX, receptorY, index, type)
     -- calculations
-    return x, y, scale, sustainRot
+    return x, y, scale, sustainRot, scrollMultiplier
 end
 ```
 
@@ -184,6 +184,7 @@ The function must return exactly **4 values**. All returns must be numbers — r
 | `y` | Float | `0` | Note sprite Y position. |
 | `scale` | Float | `1` | Note sprite scale multiplier. |
 | `sustainRot` | Float | `0` | Sustain sprite rotation in degrees. |
+| `scrollMutliplier` | Float | `1` | Scroll speed multiplier . |
 
 ### Cancelling the Formula
 
@@ -191,14 +192,14 @@ If `noteFormula` returns `nil` for **any** of the four return values, the entire
 
 ```lua
 function noteFormula(diff, scrollSpeed, receptorX, receptorY, index, type)
-    -- Only apply custom movement to notes within 2 seconds of the receptor
-    if diff > 2000 then
+    -- Only apply custom movement to notes within 1 second of the receptor
+    if diff > 1000 then
         return nil  -- too far away, let the engine handle it
     end
 
     local x = receptorX + (index * 55)
-    local y = receptorY - (diff * scrollSpeed * 0.45)
-    return x, y, 1.0, 0
+    local y = receptorY - (diff * scrollSpeed)
+    return x, y, 1.0, 0, 0.45
 end
 ```
 
