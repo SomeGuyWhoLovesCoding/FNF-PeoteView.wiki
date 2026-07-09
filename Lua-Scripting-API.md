@@ -230,7 +230,7 @@ function createPost()
     setCustomNoteMoveFormula([[
 function noteFormula(diff, scrollSpeed, receptorX, receptorY, index, type)
     local x = receptorX + (index * 55)
-    local y = receptorY - (diff * scrollSpeed * 0.45)
+    local y = receptorY - (diff * scrollSpeed)
     return x, y, 1.0, 0, 1.0
 end
     ]])
@@ -246,7 +246,7 @@ function createPost()
 function noteFormula(diff, scrollSpeed, receptorX, receptorY, index, type)
     local spacing = 55
     local x = receptorX + (index * spacing)
-    local y = receptorY - (diff * scrollSpeed * 0.45)
+    local y = receptorY - (diff * scrollSpeed)
 
     -- Add a subtle sine wave offset based on time and lane
     local wave = math.sin(diff * 0.005 + index * 0.8) * 8
@@ -1110,7 +1110,7 @@ function createPost()
 function noteFormula(diff, scrollSpeed, receptorX, receptorY, index, type)
     local spacing = 55
     local x = receptorX + (index * spacing)
-    local y = receptorY - (diff * scrollSpeed * 0.45)
+    local y = receptorY - (diff * scrollSpeed)
 
     -- Sine wave offset per lane
     local wave = math.sin(diff * 0.005 + index * 0.8) * 8
@@ -1162,11 +1162,11 @@ function noteFormula(diff, scrollSpeed, receptorX, receptorY, index, type)
         return nil  -- fall back to default engine movement
     end
 
-    local x = receptorX + (index * 55)
-    local y = receptorY - (diff * scrollSpeed * 0.45)
+    local x = receptorX
+    local y = receptorY - diff
 
     -- Special notes pulse in scale
-    local pulse = 1.0 + math.sin(diff * 0.01) * 0.2
+    local pulse = 1.0 + math.sin(diff * 0.06) * 0.05
     return x, y, pulse, 0, 1.0
 end
     ]])
