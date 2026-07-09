@@ -87,13 +87,15 @@ These are Lua functions your script can define. They are called automatically by
  
 ### Song Events
  
-| Function | Arguments |
-|---|---|
-| `startSong(title, difficulty)` | `title: String`, `difficulty: String` |
-| `startSongPost(title, difficulty)` | Also callable as `postStartSong`. |
-| `stopSong(title, difficulty)` | `title: String`, `difficulty: String` |
-| `stopSongPost(title, difficulty)` | Also callable as `postStopSong`. |
+| Function | Arguments | Notes |
+|---|---|---|
+| `startSong(title, difficulty)` | `title: String`, `difficulty: String` | — |
+| `startSongPost(title, difficulty)` | `title: String`, `difficulty: String` | Also callable as `postStartSong`. |
+| `stopSong(title, difficulty)` | `title: String`, `difficulty: String` | — |
+| `stopSongPost(title, difficulty)` | `title: String`, `difficulty: String` | Also callable as `postStopSong`. |
 | `startCountdown(title, difficulty)` | — | Called once before countdown, before `createPost`. add a `return Function_Stop` to stop the countdown so you're able to create story cutscenes. |
+| `preTriggerEvent(name, value1, value2)` | `name: String`, `value1: String`, `value2: String` | Called right before a chart event is processed by the engine. |
+| `triggerEvent(name, value1, value2)` | `name: String`, `value1: String`, `value2: String` | Called after a chart event has been processed by the engine. |
  
 ### Stage Events
  
@@ -176,7 +178,7 @@ end
 
 #### Return Values
 
-The function must return exactly **4 values**. All returns must be numbers — returning `nil` for any value cancels the entire result for that note (see [Cancelling the Formula](#cancelling-the-formula) below).
+The function must return exactly **5 values**. All returns must be numbers — returning `nil` for any value cancels the entire result for that note (see [Cancelling the Formula](#cancelling-the-formula) below).
 
 | Return | Type | Default | Description |
 |---|---|---|---|
@@ -184,11 +186,11 @@ The function must return exactly **4 values**. All returns must be numbers — r
 | `y` | Float | `0` | Note sprite Y position. |
 | `scale` | Float | `1` | Note sprite scale multiplier. |
 | `sustainRot` | Float | `0` | Sustain sprite rotation in degrees. |
-| `scrollMutliplier` | Float | `1` | Scroll speed multiplier . |
+| `scrollMultiplier` | Float | `1` | Multiplier applied to the note's time difference (`diff`) and the sustain sprite's width (`w`). |
 
 ### Cancelling the Formula
 
-If `noteFormula` returns `nil` for **any** of the four return values, the entire result is discarded for that note on that frame, and the engine falls back to its default movement logic. This lets you conditionally opt out per-note:
+If `noteFormula` returns `nil` for **any** of the five return values, the entire result is discarded for that note on that frame, and the engine falls back to its default movement logic. This lets you conditionally opt out per-note:
 
 ```lua
 function noteFormula(diff, scrollSpeed, receptorX, receptorY, index, type)
@@ -199,7 +201,7 @@ function noteFormula(diff, scrollSpeed, receptorX, receptorY, index, type)
 
     local x = receptorX + (index * 55)
     local y = receptorY - (diff * scrollSpeed)
-    return x, y, 1.0, 0, 0.45
+    return x, y, 1.0, 0, 1.0
 end
 ```
 
@@ -229,7 +231,7 @@ function createPost()
 function noteFormula(diff, scrollSpeed, receptorX, receptorY, index, type)
     local x = receptorX + (index * 55)
     local y = receptorY - (diff * scrollSpeed * 0.45)
-    return x, y, 1.0, 0
+    return x, y, 1.0, 0, 1.0
 end
     ]])
     return Function_Continue
@@ -254,7 +256,7 @@ function noteFormula(diff, scrollSpeed, receptorX, receptorY, index, type)
     local proximity = math.max(0, 1.0 - diff * 0.0002)
     local scale = 0.8 + (proximity * 0.2)
 
-    return x, y, scale, 0
+    return x, y, scale, 0, 1.0
 end
     ]])
     return Function_Continue
@@ -286,15 +288,72 @@ function noteFormula(diff, scrollSpeed, receptorX, receptorY, index, type)
     -- Scale down as notes spiral inward
     local scale = 0.5 + (t * 0.5)
 
-    return x, y, scale, angle * (180 / math.pi)
+    return x, y, scale, angle * (180 / math.pi), 1.0
 end
     ]])
     return Function_Continue
 end
 ```
 
+### Conditional with Scroll Multiplier
+
+This example demonstrates conditionally applying a custom formula only to specific note types, utilizing the `scrollMultiplier` return value to alter the note's effective speed and sustain width, and disabling the formula on a specific beat.
+
+```lua
+function createPost()
+    setCustomNoteMoveFormula([[
+        function noteFormula(diff, scrollSpeed, receptorX, receptorY, index, type)
+            if type == 1 then
+                -- Apply custom sine wave movement and increase scroll multiplier to 1.3
+                return receptorX+(math.sin(diff*(0.02+(0.005*((index%5)-2))))*20), receptorY-(diff*1.3), 1.0, 5.0, 1.3
+            else
+                return nil -- Fall back to default engine movement for other note types
+            end
+        end
+    ]])
+    return Function_Continue
+end
+
+function beatHit(beat)
+    if beat == 8 then
+        resetCustomNoteMoveFormula() -- Disable custom movement on beat 8
+    end
+    return Function_Continue
+end
+```
+
 ---
 
+## Built-in Chart Events
+
+The engine includes a native event system that automatically processes specific chart events based on their timestamp. When an event is triggered, the engine calls the `preTriggerEvent` Lua callback, executes the native event logic, and then calls the `triggerEvent` Lua callback.
+
+### Supported Native Events
+
+| Event Name | `value1` | `value2` | Description |
+|---|---|---|---|
+| `Camera Zoom` / `Add Camera Zoom` | `Float` (default: `0.015`) | `Float` (default: `0.003`) | Adds the values to the `view` and `display` field of view (FOV) respectively. |
+| `Change Scroll Speed` | `Float` (default: `1`) | *Ignored* | Sets the playfield's scroll speed to the specified value. |
+| `Screen Shake` | `String` (CSV) | `String` (CSV) | Applies a screen shake effect. See [Screen Shake Format](#screen-shake-format) below. |
+
+#### Screen Shake Format
+
+The `Screen Shake` event uses comma-separated values for `value1` and `value2` to control the shake intensity, duration, and axes.
+
+**`value2` Format:** `time, view_intensity, view_x_axis, view_y_axis`
+- `time`: Duration of the shake in **seconds**.
+- `view_intensity`: Shake intensity for the `view` camera.
+- `view_x_axis`, `view_y_axis`: Axis toggles. If provided as empty strings, the respective axis is disabled.
+
+**`value1` Format:** `unused, display_intensity, display_x_axis, display_y_axis`
+- `display_intensity`: Shake intensity for the `display` camera.
+- `display_x_axis`, `display_y_axis`: Axis toggles.
+
+> [!NOTE]
+> The shake effect is processed over time via an internal timer. The intensity values are divided by 16 and multiplied by the respective display's width (for X) or height (for Y) to calculate the final shake offset.
+
+---
+ 
 ## Lua API Reference
  
 All functions below are available from any loaded Lua script.
@@ -798,7 +857,7 @@ setPlaybackRate(speed)
 setCustomNoteMoveFormula(script)
 -- Sets a custom Lua script string to calculate note positions each frame.
 -- The string must define a global `noteFormula(diff, scrollSpeed, receptorX, receptorY, index, type)`
--- function that returns 4 values: x, y, scale, sustainRot.
+-- function that returns 5 values: x, y, scale, sustainRot, scrollMultiplier.
 -- The script is compiled once and executed in an isolated VM.
 -- script: String (must not be nil; use resetCustomNoteMoveFormula to clear)
 
@@ -1061,7 +1120,7 @@ function noteFormula(diff, scrollSpeed, receptorX, receptorY, index, type)
     local proximity = math.max(0, 1.0 - diff * 0.0002)
     local scale = 0.8 + (proximity * 0.2)
 
-    return x, y, scale, 0
+    return x, y, scale, 0, 1.0
 end
     ]])
     return Function_Continue
@@ -1085,7 +1144,7 @@ function noteFormula(diff, scrollSpeed, receptorX, receptorY, index, type)
     local y = centerY + math.sin(angle) * radius
     local scale = 0.5 + (t * 0.5)
 
-    return x, y, scale, angle * (180 / math.pi)
+    return x, y, scale, angle * (180 / math.pi), 1.0
 end
     ]])
     return Function_Continue
@@ -1108,7 +1167,7 @@ function noteFormula(diff, scrollSpeed, receptorX, receptorY, index, type)
 
     -- Special notes pulse in scale
     local pulse = 1.0 + math.sin(diff * 0.01) * 0.2
-    return x, y, pulse, 0
+    return x, y, pulse, 0, 1.0
 end
     ]])
     return Function_Continue
@@ -1208,4 +1267,4 @@ end
 - Custom camera control must be enabled with `turnOnCustomCamera()` before camera manipulation functions will have effect.
 - The note movement formula VM is **isolated** from the main script VMs. It has no access to FunkinView callbacks or global variables — only the 6 arguments passed to `noteFormula` and standard Lua libraries (`math`, `string`, `table`, etc.). Use `math.sin(x)`, not bare `sin(x)`.
 - The note movement formula string is compiled **once** on `setCustomNoteMoveFormula`. Changing the source string recompiles automatically; identical strings are skipped.
-- Returning `nil` from any slot of `noteFormula`'s 4 return values discards the entire result for that note and falls back to default engine movement for that frame.
+- Returning `nil` from any slot of `noteFormula`'s 5 return values discards the entire result for that note and falls back to default engine movement for that frame.
