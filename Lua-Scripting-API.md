@@ -1,8 +1,10 @@
 > [!NOTE]
 This document was generated via claude sonnet 4.6 (and later deepseek, qwen, and then GLM 5 turbo) and is a work in progress. Things may change in the future.
- 
+
+I swear to you, this is my best looking page yet.
+
 # FunkinView Lua Scripting
- 
+
 A LuaJIT-powered scripting layer for **Funkin' View** that lets chart creators hook into gameplay events, create custom visual elements, and manipulate the playfield at runtime.
 
 Refer to [<img width="20" height="20" alt="image" src="https://github.com/user-attachments/assets/3b7962f0-495d-4d94-92ba-c04b6f05977b" /> Progamming in Lua](https://www.lua.org/pil/cover.html) to learn the basics of the Lua scripting language.
