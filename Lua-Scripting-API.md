@@ -1,5 +1,5 @@
 > [!NOTE]
-This document was generated via claude sonnet 4.6 (and later deepseek, qwen, and then GLM 5 turbo) and is a work in progress. Things may change in the future.
+This document will have you see some pretty low-level stuff, it may not change in the future. Stuff are auto-generated in this case and I apologize for not testing the lua examples but they're good now
 
 I swear to you, this is my best looking page yet.
 
