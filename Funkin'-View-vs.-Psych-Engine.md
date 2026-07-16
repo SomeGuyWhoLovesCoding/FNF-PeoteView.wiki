@@ -2,15 +2,13 @@
 > You will be force-fed info and stuff that you'll either have very little understanding of, or have never seen before, so take this with a grain of salt, do research on what this type of info actually does, and proceed with reading.
 
 > [!NOTE]  
-> Most of this documentation was generated with claude.ai, and had made adjustments by the person who proofreads it.
+> Half of this documentation was auto-generated, and had made adjustments by the person who proofreads it.
 
 ## Inputs
 
 Psych Engine uses a simpler main loop that didn't require forking lime, but this results in frame-dependent input latency.
 
-Funkin' View's dedicated input sub-loop provides lower latency and more predictable behavior across different refresh rates—valuable if you're building mods with custom input handling or accessibility features.
-
-The sleep rate is the rate of the smallest dividend of a frame time over 500us, which is what makes the input frame-independant whilst having buttery smooth visuals.
+Funkin' View's main loop uses lime 8.4.0's which aims to fix any jittering or whatever the fuck.
 
 ## Note System
 
@@ -58,19 +56,20 @@ Credits function as an alternate version of the freeplay menu.
 
 ## Main Loop
 
-Psych Engine runs at 64fps due to its millisecond-precision main loop.
-
-Funkin' View uses a microsecond-precision main loop. Here are the following that is possible within opening the windows build:
-
-- 0.5ms on Windows with high-resolution timers, available since Windows 10 v1803+
-
-- SDL3 SleepPrecise premise
+Psych Engine runs at 64fps due to its millisecond-precision main loop, and Funkin' View fixes this by using lime 8.4.0, which in the app configures the main loop to be sub-microsecond based.
 
 ## Custom Fonts
 
 Psych Engine tries to obtain a custom font system by either using a lua script to replace the literal vcr font file by renaming it to be the same as the one in assets/shared/fonts.
 
 Funkin' View, on the other hand, uses a font system utilizing a library known as [fontbm](), in which it automatically generates font atlases for you whenever you first try to load them. Before processing, your custom font is copied over to the assets folder because fontbm is there for it.
+
+## Noteskin
+
+Psych engine configures its noteskin by three colors in rgb. Funkin' View has a dedicated noteskin editor that looks like this (as of now):
+<img width="1296" height="759" alt="image" src="https://github.com/user-attachments/assets/b26e9ebe-a90f-4cf9-a923-40bc92d7edf8" />
+
+It's as customizable as it gets. You even have the power to manually configure your current receptor index's clip properties, and there's different ones for every animation state, such as idle, color, press, confirm, and even both the sustain parts (which is also important).
 
 # Conclusion
 
