@@ -67,6 +67,7 @@ Funkin' View, on the other hand, uses a font system utilizing a library known as
 ## Noteskin
 
 Psych engine configures its noteskin by three colors in rgb. Funkin' View has a dedicated noteskin editor that looks like this (as of now):
+
 <img alt="image" src="https://github.com/user-attachments/assets/b26e9ebe-a90f-4cf9-a923-40bc92d7edf8" />
 
 It's as customizable as it gets. You even have the power to manually configure your current receptor index's clip properties, and there's different ones for every animation state, such as idle, color, press, confirm, and even both the sustain parts (which is also important).
