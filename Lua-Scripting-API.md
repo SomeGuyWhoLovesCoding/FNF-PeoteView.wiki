@@ -326,6 +326,8 @@ end
 
 ---
 
+## 
+
 ## Built-in Chart Events
 
 The engine includes a native event system that automatically processes specific chart events based on their timestamp. When an event is triggered, the engine calls the `preTriggerEvent` Lua callback, executes the native event logic, and then calls the `triggerEvent` Lua callback.
@@ -1250,7 +1252,27 @@ function hitNote(pos, index, duration, type, timing, notesInOne)
 end
 ```
  
-## Notes
+## Noteskin Customization:
+
+That's right, just by these two functions in this lua example:
+
+```lua
+function createPost()
+    setNoteskinID(1, "defaultcopy")
+    setStrumlineNoteskinByID(1, "defaultcopy")
+end
+```
+
+Strumline ID 1 = default player strumline.
+
+```lua
+setNoteskinID(id, value)
+-- Changes the noteskin id to a value (e.g. "default2", "defaultcopy", etc).
+
+setStrumlineNoteskinByID(id, value)
+-- Changes the strumline's noteskin handle to a value by its id to change the look of it (e.g. "default2", "defaultcopy", etc).
+```
+
  
 - Scripts are compiled and executed via **LuaJIT** using the `linc_luajit` bindings. The `#if linc_luajit_funkinview` compile flag must be set for the scripting system to be active.
 - All callbacks silently no-op if the corresponding Lua function is not defined in the script.
