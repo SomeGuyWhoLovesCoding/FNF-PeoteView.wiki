@@ -35,9 +35,7 @@ And that was all Funkin' View has to offer!
 
 ...and the fact that peote-view is literally an opengl wrapper that has most of its rendering optimization tricks built-in for you. You can think of peote-view as *a magic black box*, but in reality it's just an opengl wrapper with optimizations built into it, all using macros.
 
-## Preinstalled packages
-
-Hashlink 1.15 (located at hashlinkBuildXmls/hl)
+Do not use the hashlink 1.15 located at hashlinkBuildXmls/hl. That's just for my internal extern building for the hl side.
 
 ## Setup
 
