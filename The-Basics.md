@@ -29,7 +29,7 @@ Optimizations that were ingrained into this "wholesome" fnf rewrite (listed in a
 
 - Animate Atlas: A complicated at first symbol-driven animation format optimized for VRAM in exchange for rendering efficiency. Used for characters and even the GF character herself, considering it was even needed.
 
-- Audio System: Utilizes 2 sliding PCM windows, for smooth efficient playback across formats with threaded decoding, further accelerated by SSE2 (built into all x86-64 cpu's that have ever existed: gold mine). Background Music & SFX systems utilize a standard caching system in them. Finally, its dedicated optimized version of [stb_vorbis](https://github.com/SomeGuyWhoLovesCoding/FNF-PeoteView/blob/official/src/miniaudio/extras/stb_vorbis.c) that exclusively optimizes playback for performance, which is what 95% of all fnf mods use for music nowadays.
+- Audio System: Timestamp-driven audio time interpolation tailored for zero latency. Utilizes 2 sliding PCM windows, for smooth efficient playback across formats with threaded decoding, further accelerated by SSE2 (built into all x86-64 cpu's that have ever existed: gold mine). Background Music & SFX systems utilize a standard caching system in them. Finally, its dedicated optimized version of [stb_vorbis](https://github.com/SomeGuyWhoLovesCoding/FNF-PeoteView/blob/official/src/miniaudio/extras/stb_vorbis.c) that exclusively optimizes playback for performance, which is what 95% of all fnf mods use for music nowadays.
 
 And that was all Funkin' View has to offer!
 
