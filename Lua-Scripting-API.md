@@ -2,8 +2,6 @@
 This document will have you see some pretty low-level stuff, it may not change in the future.
 And to be fair, most of this API's documentation are written with Generative-AI, but it should still be true to soul.
 
-I swear to you, this is my best looking page yet.
-
 # FunkinView Lua Scripting
 
 A LuaJIT-powered scripting layer for **Funkin' View** that lets chart creators hook into gameplay events, create custom visual elements, and manipulate the playfield at runtime.
