@@ -1024,18 +1024,20 @@ getStrumlineCount() --> Int
 -- ── Position ───────────────────────────────────────────────────
 setStrumlinePos(id, x, y)
 -- Moves the strumline's base position; every arrow re-layouts automatically.
--- id, x, y: Int
+-- id: Int, x, y: Float (sub-pixel precise — see the precision note below)
 
-getStrumlinePosX(id) --> Int
-getStrumlinePosY(id) --> Int
+getStrumlinePosX(id) --> Float
+getStrumlinePosY(id) --> Float
 -- The strumline's base position. Arrow `index` sits at
 -- x + gap*index + offsetX, y + offsetY (plus any arrow offset, see below).
 
 -- ── Gap / Scale ────────────────────────────────────────────────
-getStrumlineGap(id) --> Int
+getStrumlineGap(id) --> Float
 setStrumlineGap(id, value)
--- Horizontal distance between neighbouring arrows.
--- id: Int, value: Int
+-- Horizontal distance between neighbouring arrows. Float on purpose:
+-- an even, fractional spread (e.g. 112.5 between 4 arrows) is exactly
+-- what this is for.
+-- id: Int, value: Float
 
 getStrumlineScale(id) --> Float
 setStrumlineScale(id, value)
@@ -1046,13 +1048,13 @@ setStrumlineScale(id, value)
 -- Offsets are deltas RELATIVE to an arrow's layout position
 -- (x + gap*index + offsetX, y + offsetY) — they read 0 when untouched.
 
-getStrumlineArrowOffsetX(id, index) --> Int
-getStrumlineArrowOffsetY(id, index) --> Int
+getStrumlineArrowOffsetX(id, index) --> Float
+getStrumlineArrowOffsetY(id, index) --> Float
 setStrumlineArrowOffset(id, index, x, y)
 setStrumlineArrowOffsetX(id, index, x)
 setStrumlineArrowOffsetY(id, index, y)
 -- Moves an individual arrow by an offset from its layout position.
--- id, index, x, y: Int
+-- id, index: Int, x, y: Float (sub-pixel, animation-friendly)
 
 resetStrumlineArrowOffsets(id)
 -- Puts every arrow of the strumline back on its layout position.
@@ -1067,9 +1069,9 @@ setStrumlineArrowOffsetRot(id, index, value)
 addStrumline(id, x, y, noteskin)
 -- Appends a NEW strumline — the third-strumline-with-character starter kit.
 -- It behaves like the opponent's lane: notes auto-hit, it takes no keybinds,
--- and its scripted position survives engine resets (seeks/downscroll).
+-- and its scripted position survives engine resets (seeks/downscroll/pauses).
 -- id: Int — append-only, must equal getStrumlineCount() (2 for the first extra)
--- x, y: Int
+-- x, y: Float
 -- noteskin: String (optional) — a registered noteskin name; also applied to
 --           note sprites of type `id`, like setNoteskinID +
 --           setStrumlineNoteskinByID rolled into one
@@ -1094,6 +1096,15 @@ assignNoteTypeToStrumline(type, id)
 
 > [!NOTE]
 > **Reduced-mania sections.** While a strumline is shrunk below the chart's mania, notes in the retired lanes must not be in play — charts authored for mania switches keep those lanes empty during the reduced sections. Stray notes need the spawner guard from INTEGRATION.md (Patch 1); with it they're skipped safely.
+
+> [!NOTE]
+> **Sub-pixel precision.** Every position/gap/offset number is a **Float**. On a stock engine the fractional part truncates to whole pixels; with INTEGRATION.md **Patch 7** (`Strumline.x/y/gap` and `Note.x/y` widened to Float) the sub-pixel values land on the GPU for real — precise strumline placement, truly even gaps, and smooth per-arrow animation. Mid-scroll note sprites still quantize to whole pixels (that's the packed virtual note buffer keeping its tiny footprint), while receptors, held sustains and all Lua-driven positions are sub-pixel exact.
+
+> [!NOTE]
+> **Pause survival.** `PlayField.pause()` resets every strumline to the vanilla slot formula, which flings Lua-added lanes off-screen — and while paused nothing re-asserts them, which is why the third strumline used to vanish for the whole pause. The component now installs a `pausePost` guard into every script that doesn't define its own; if your script *does* define `pausePost`, re-assert your placement inside it (see `third_strumline_demo.lua`), or apply INTEGRATION.md **Patch 6** to fix it engine-side for all scripts.
+
+> [!NOTE]
+> **Globals in `createPost`.** Standard globals (`screenWidth`, `songPosition`, `curBeat`, ...) are normally only synced on the first `update()` tick — after `createPost`. The component primes `screenWidth` / `screenHeight` itself, so centering math in `createPost` is safe; INTEGRATION.md **Patch 8** primes the full variable list engine-side.
 
 ---
 
@@ -1361,13 +1372,23 @@ end
 ### Strumline — Third Strumline with Character
 
 ```lua
+local thirdX, thirdY = 0, 0   -- remembered placement (pausePost re-asserts it)
+
 function createPost()
     -- Append the third strumline (id must equal getStrumlineCount()).
-    addStrumline(2, 320, 40, "default")
+    addStrumline(2, 320.5, 40, "default")
 
     -- Route type-2 notes to it. Identity mapping: works out of the box,
     -- because engine routing is `type % strumlineCount` (2 % 3 = 2).
     assignNoteTypeToStrumline(2, 2)
+
+    -- Floats all the way: exact centering, no flooring (sub-pixel on the
+    -- GPU with INTEGRATION.md Patch 7, whole-pixel truncation without).
+    local gap = getStrumlineGap(2)
+    local spread = gap * (getStrumlineMania(2) - 1)
+    thirdX = screenWidth * 0.5 - spread * 0.5
+    thirdY = 40
+    setStrumlinePos(2, thirdX, thirdY)
 
     -- Auto-hit lanes drain health like the opponent's lane: opt out.
     setHealthLossMult(2, 0)
@@ -1378,6 +1399,16 @@ function createPost()
     addCustomActor("duetChar")
     preComputeCustomActorSingPoses("duetChar",
         {"singLEFT", "singDOWN", "singUP", "singRIGHT"})
+    return Function_Continue
+end
+
+-- Pause survival: the engine's pause resets every strumline to the vanilla
+-- slot formula (off-screen for lane 2) and nothing re-asserts it while
+-- paused — put it back. (Defining your own pausePost opts you out of the
+-- component's automatic guard, so do the work yourself. Patch 6 fixes it
+-- engine-side.)
+function pausePost()
+    setStrumlinePos(2, thirdX, thirdY)
     return Function_Continue
 end
 
@@ -1441,7 +1472,7 @@ setStrumlineNoteskinByID(id, value)
 - Strumline ids are 0-based: `0` = opponent, `1` = player, `2`+ = strumlines appended by `addStrumline` (append-only — the passed id must equal `getStrumlineCount()`).
 - `changeStrumlineMania` can only shrink a strumline below the chart's absolute mania (the ceiling from the song metadata, `getAbsoluteMania()`). Both shrinking and growing keep the GPU receptor buffer in sync — no ghost arrows, no invisible arrows.
 - Strumline functions require the note system: call them from `createPost` or later. During `create` they log an error and return `Function_Stop` (getters return `0`).
-- Extra strumlines added via `addStrumline` auto-hit like the opponent's lane, take no keybinds, and their scripted position is re-asserted by the component after engine resets (seeks / downscroll toggles) so they can't be flung off-screen.
+- Extra strumlines added via `addStrumline` auto-hit like the opponent's lane, take no keybinds, and their scripted position is re-asserted by the component after engine resets (seeks / downscroll toggles / pauses) so they can't be flung off-screen.
 - Identity note-type mappings (`assignNoteTypeToStrumline(2, 2)`) route out of the box via the engine's `type % strumlineCount` routing; arbitrary mappings (e.g. type 5 → strumline 2) need the INTEGRATION.md patches, which all funnel into `CustomStrumlineComponent.laneForType()`.
 - Auto-hit (non-playable) lanes drain health exactly like the opponent's lane — neutralize that per lane with `setHealthLossMult(lane, 0)`.
 - Arrow offsets (x/y deltas and local rotation) are transient: re-apply them per frame when animating arrows, and use `resetStrumlineArrowOffsets(id)` to restore a strumline's layout.
