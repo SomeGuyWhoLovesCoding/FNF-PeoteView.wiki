@@ -1,5 +1,6 @@
 > [!NOTE]
-This document will have you see some pretty low-level stuff, it may not change in the future. Stuff are auto-generated in this case and I apologize for not testing the lua examples but they're good now
+This document will have you see some pretty low-level stuff, it may not change in the future.
+And to be fair, most of this API's documentation are written with Generative-AI, but it should still be true to soul.
 
 I swear to you, this is my best looking page yet.
 
@@ -33,13 +34,15 @@ Components are attached to each `FunkinViewLua` instance and extend the base cla
 | `updateVariablesList(vm)` | Method | Override in subclasses to update runtime variables on each frame. No-op in base. |
 | `dispose()` | Method | Nulls out `parent` and `playField`. Always call `super.dispose()` in subclasses. |
  
-The three main components registered on each `FunkinViewLua` instance all extend `LuaComponentObject`:
+The five main components registered on each `FunkinViewLua` instance all extend `LuaComponentObject`:
  
 | Class | Responsibility |
 |---|---|
 | `CustomLuaSpriteComponent` | Exposes sprite/text/program/buffer APIs to Lua scripts. |
 | `CustomPlayFieldComponent` | Exposes `PlayField` component APIs to Lua scripts, including the custom note movement formula system. |
 | `CustomAnimationComponent` | Exposes animated sprite (`Actor`) APIs to Lua scripts. |
+| `CustomNoteUtilsComponent` | Exposes noteskin utility APIs: per-note-type noteskins (`setNoteskinID`), per-strumline noteskins (`setStrumlineNoteskinByID`) and note movement formula control. |
+| `CustomStrumlineComponent` | Exposes strumline manipulation APIs: mid-song mania changes, position, gap, scale, per-arrow offsets, extra runtime strumlines and note type routing. |
  
 Scripts are loaded from the chart's directory. Optionally, a stage-specific script can be placed at `stages/<stageName>.lua` relative to the chart root and will be loaded automatically.
  
@@ -991,6 +994,111 @@ triggerEvent(name, values)
  
 ---
  
+### Strumline Functions
+
+These functions are provided by `CustomStrumlineComponent` and expose the note system's strumlines to Lua scripts.
+
+Strumline ids: `0` = opponent, `1` = player, `2`+ = extra strumlines appended with `addStrumline`. Arrow indexes are `0`-based within a strumline.
+
+> [!IMPORTANT]
+> Strumline functions need the note system to exist. Call them from `createPost` or later — calling them from `create` logs an error and returns `Function_Stop` (getters return `0`).
+
+```lua
+-- ── Mania ──────────────────────────────────────────────────────
+changeStrumlineMania(id, mania)
+-- Resizes a strumline to `mania` arrows. You can only go BELOW the chart's
+-- absolute mania (the value from the song metadata, see getAbsoluteMania) —
+-- anything above it is rejected with an error. Keybinds update automatically.
+-- Shrinking removes the extra receptor arrows from the GPU buffer so no
+-- ghosts are left rendering; growing re-adds fresh arrows fully skinned,
+-- positioned and clip-resolved.
+-- id: Int, mania: Int (1 ... getAbsoluteMania())
+
+getStrumlineMania(id) --> Int
+-- Current arrow (receptor) count of the strumline.
+
+getAbsoluteMania() --> Int
+-- The chart's absolute mania. changeStrumlineMania can never exceed it.
+
+getStrumlineCount() --> Int
+-- How many strumlines exist. 2 by default, more after addStrumline.
+
+-- ── Position ───────────────────────────────────────────────────
+setStrumlinePos(id, x, y)
+-- Moves the strumline's base position; every arrow re-layouts automatically.
+-- id, x, y: Int
+
+getStrumlinePosX(id) --> Int
+getStrumlinePosY(id) --> Int
+-- The strumline's base position. Arrow `index` sits at
+-- x + gap*index + offsetX, y + offsetY (plus any arrow offset, see below).
+
+-- ── Gap / Scale ────────────────────────────────────────────────
+getStrumlineGap(id) --> Int
+setStrumlineGap(id, value)
+-- Horizontal distance between neighbouring arrows.
+-- id: Int, value: Int
+
+getStrumlineScale(id) --> Float
+setStrumlineScale(id, value)
+-- Scale of every arrow on the strumline (sustain pivots follow).
+-- id: Int, value: Float
+
+-- ── Per-arrow offsets ──────────────────────────────────────────
+-- Offsets are deltas RELATIVE to an arrow's layout position
+-- (x + gap*index + offsetX, y + offsetY) — they read 0 when untouched.
+
+getStrumlineArrowOffsetX(id, index) --> Int
+getStrumlineArrowOffsetY(id, index) --> Int
+setStrumlineArrowOffset(id, index, x, y)
+setStrumlineArrowOffsetX(id, index, x)
+setStrumlineArrowOffsetY(id, index, y)
+-- Moves an individual arrow by an offset from its layout position.
+-- id, index, x, y: Int
+
+resetStrumlineArrowOffsets(id)
+-- Puts every arrow of the strumline back on its layout position.
+
+getStrumlineArrowOffsetRot(id, index) --> Float
+setStrumlineArrowOffsetRot(id, index, value)
+-- Local rotation (degrees) of an individual arrow, on top of whatever the
+-- noteskin baked into the arrow image.
+-- id, index: Int, value: Float
+
+-- ── Extra strumlines + note type routing ───────────────────────
+addStrumline(id, x, y, noteskin)
+-- Appends a NEW strumline — the third-strumline-with-character starter kit.
+-- It behaves like the opponent's lane: notes auto-hit, it takes no keybinds,
+-- and its scripted position survives engine resets (seeks/downscroll).
+-- id: Int — append-only, must equal getStrumlineCount() (2 for the first extra)
+-- x, y: Int
+-- noteskin: String (optional) — a registered noteskin name; also applied to
+--           note sprites of type `id`, like setNoteskinID +
+--           setStrumlineNoteskinByID rolled into one
+
+assignNoteTypeToStrumline(type, id)
+-- Routes every note of `type` to strumline `id`. Pass -1 as id to reset the
+-- type to engine default routing (type % strumline count).
+-- type: Int (0-255), id: Int (-1 to reset)
+--
+-- Identity mappings (type 2 -> strumline 2) work out of the box: the engine's
+-- default routing is type % strumlineCount, so once addStrumline(2) bumps the
+-- count to 3, type-2 notes land on strumline 2 all by themselves. Arbitrary
+-- mappings (e.g. type 5 -> strumline 2) need the tiny routing swaps documented
+-- in INTEGRATION.md, all funnelling into CustomStrumlineComponent.laneForType().
+```
+
+> [!IMPORTANT]
+> **Auto-hit lanes and health** — non-playable strumlines (the opponent's, and anything added with `addStrumline`) drain player health when their notes auto-hit, exactly like the engine's own opponent notes do. Opt a lane out with `setHealthLossMult(lane, 0)`.
+
+> [!NOTE]
+> **Arrow offsets are transient.** Anything that re-layouts a strumline — moving or rescaling it, gap changes, noteskin swaps, engine resets — snaps arrows back to their layout positions. Scripts that animate arrows simply re-apply their offsets every frame, which is exactly what the setters are cheap enough for.
+
+> [!NOTE]
+> **Reduced-mania sections.** While a strumline is shrunk below the chart's mania, notes in the retired lanes must not be in play — charts authored for mania switches keep those lanes empty during the reduced sections. Stray notes need the spawner guard from INTEGRATION.md (Patch 1); with it they're skipped safely.
+
+---
+
 ### Display Utilities
  
 ```lua
@@ -1252,6 +1360,45 @@ function hitNote(pos, index, duration, type, timing, notesInOne)
 end
 ```
  
+### Strumline — Third Strumline with Character
+
+```lua
+function createPost()
+    -- Append the third strumline (id must equal getStrumlineCount()).
+    addStrumline(2, 320, 40, "default")
+
+    -- Route type-2 notes to it. Identity mapping: works out of the box,
+    -- because engine routing is `type % strumlineCount` (2 % 3 = 2).
+    assignNoteTypeToStrumline(2, 2)
+
+    -- Auto-hit lanes drain health like the opponent's lane: opt out.
+    setHealthLossMult(2, 0)
+    setDefaultCameraPosition(2, 0, 0)
+
+    -- The third character
+    customActorNew("duetChar", "view", "duetCharTag", "gf", 512, 130, 24)
+    addCustomActor("duetChar")
+    preComputeCustomActorSingPoses("duetChar",
+        {"singLEFT", "singDOWN", "singUP", "singRIGHT"})
+    return Function_Continue
+end
+
+function hitNote(pos, index, duration, type, timing, notesInOne)
+    if type == 2 then
+        playSingIdCustomActorAnimation("duetChar", index, false)
+        setCustomActorFinishAnim("duetChar", "danceLeft")
+        -- Mask the engine's player sing on custom types (see INTEGRATION.md
+        -- Patch 3 — with it, custom lanes drive no built-in character).
+        playCustomActorAnimation(getPlayer(), "idle", true)
+    end
+    return Function_Continue
+end
+```
+
+Full runnable demos ship next to this documentation, in `lua-examples/`: `mania_swap_demo.lua`, `layout_tuner_demo.lua`, `arrow_waver_demo.lua`, `third_strumline_demo.lua`, plus a `cheatsheet.lua` one-liner reference for all 21 functions.
+
+---
+
 ## Noteskin Customization:
 
 That's right, just by these two functions in this lua example:
@@ -1292,3 +1439,12 @@ setStrumlineNoteskinByID(id, value)
 - The note movement formula VM is **isolated** from the main script VMs. It has no access to FunkinView callbacks or global variables — only the 6 arguments passed to `noteFormula` and standard Lua libraries (`math`, `string`, `table`, etc.). Use `math.sin(x)`, not bare `sin(x)`.
 - The note movement formula string is compiled **once** on `setCustomNoteMoveFormula`. Changing the source string recompiles automatically; identical strings are skipped.
 - Returning `nil` from any slot of `noteFormula`'s 5 return values discards the entire result for that note and falls back to default engine movement for that frame.
+
+- Strumline ids are 0-based: `0` = opponent, `1` = player, `2`+ = strumlines appended by `addStrumline` (append-only — the passed id must equal `getStrumlineCount()`).
+- `changeStrumlineMania` can only shrink a strumline below the chart's absolute mania (the ceiling from the song metadata, `getAbsoluteMania()`). Both shrinking and growing keep the GPU receptor buffer in sync — no ghost arrows, no invisible arrows.
+- Strumline functions require the note system: call them from `createPost` or later. During `create` they log an error and return `Function_Stop` (getters return `0`).
+- Extra strumlines added via `addStrumline` auto-hit like the opponent's lane, take no keybinds, and their scripted position is re-asserted by the component after engine resets (seeks / downscroll toggles) so they can't be flung off-screen.
+- Identity note-type mappings (`assignNoteTypeToStrumline(2, 2)`) route out of the box via the engine's `type % strumlineCount` routing; arbitrary mappings (e.g. type 5 → strumline 2) need the INTEGRATION.md patches, which all funnel into `CustomStrumlineComponent.laneForType()`.
+- Auto-hit (non-playable) lanes drain health exactly like the opponent's lane — neutralize that per lane with `setHealthLossMult(lane, 0)`.
+- Arrow offsets (x/y deltas and local rotation) are transient: re-apply them per frame when animating arrows, and use `resetStrumlineArrowOffsets(id)` to restore a strumline's layout.
+- With a custom note formula active (`setCustomNoteMoveFormula`), movement LUTs bake receptor positions — position/gap/mania changes rebuild them automatically; for per-frame per-arrow animation under an active formula, prefer doing the per-lane motion inside `noteFormula` instead.
