@@ -61,13 +61,13 @@ And once that finishes,`lime rebuild windows`, and if it says a library is missi
 
 Peote-view - `haxelib install peote-view 1.0.8`
 
-HXCPP (fork) - `haxelib git hxcpp https://github.com/SomeGuyWhoLovesCoding/hxcpp-sgwlfnf.git`
+LIBHXCPP (openfl continuation of vanilla hxcpp with 170 bugs fixed) - `haxelib install libhxcpp`
 
 Format - `haxelib install format` (This one is also used in peote-view for TextureData.fromFormatPNG)
 
 Input2Action - `haxelib install input2action` (will install 2 dependencies)
 
-CustomTitleBar - `haxelib git customtitlebar https://github.com/SomeGuyWhoLovesCoding/customtitlebar.git`
+(coming soon, ignore) CustomTitleBar - `haxelib git tidyvisionwincolor https://github.com/TidyVision/wincolor-haxelib.git`
 
 ## Building
 
